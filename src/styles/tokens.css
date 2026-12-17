@@ -93,6 +93,48 @@
   --accent-soft: rgba(245, 158, 11, 0.16);
 }
 
+/* 4. Acid Lime (Inspired by reference video - ultra crisp on Obsidian Dark) */
+[data-accent='lime'] {
+  --accent: #4d7c0f;
+  --accent-rgb: 77, 124, 15;
+  --accent-fg: #ffffff;
+  --accent-soft: rgba(77, 124, 15, 0.11);
+}
+[data-theme='dark'][data-accent='lime'] {
+  --accent: #bef264;
+  --accent-rgb: 190, 242, 100;
+  --accent-fg: #0b1404;
+  --accent-soft: rgba(190, 242, 100, 0.16);
+}
+
+/* 5. Swiss Crimson (Editorial precision red) */
+[data-accent='crimson'] {
+  --accent: #d92d20;
+  --accent-rgb: 217, 45, 32;
+  --accent-fg: #ffffff;
+  --accent-soft: rgba(217, 45, 32, 0.1);
+}
+[data-theme='dark'][data-accent='crimson'] {
+  --accent: #fb564a;
+  --accent-rgb: 251, 86, 74;
+  --accent-fg: #160403;
+  --accent-soft: rgba(251, 86, 74, 0.16);
+}
+
+/* 6. Arctic Cyan (Clean technical cyan) */
+[data-accent='cyan'] {
+  --accent: #0284c7;
+  --accent-rgb: 2, 132, 199;
+  --accent-fg: #ffffff;
+  --accent-soft: rgba(2, 132, 199, 0.11);
+}
+[data-theme='dark'][data-accent='cyan'] {
+  --accent: #22d3ee;
+  --accent-rgb: 34, 211, 238;
+  --accent-fg: #031519;
+  --accent-soft: rgba(34, 211, 238, 0.15);
+}
+
 :root {
   --font-sans: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;

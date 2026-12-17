@@ -60,10 +60,9 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
       </div>
     </div>
 
-    <!-- Interactive Pill Configurator Form -->
-    <div class="contact-box panel reveal" style="--delay: 90ms">
-      <form id="forma-contact-form" action="https://api.web3forms.com/submit" method="POST" novalidate>
-        <input type="hidden" name="access_key" value={siteConfig.web3FormsAccessKey} />
+    <!-- Interactive Pill Configurator Form with Hero-Vector Wipe Submit Animation -->
+    <div class="contact-box panel reveal" id="contact-card-box" style="--delay: 90ms">
+      <form id="forma-contact-form" novalidate>
         <input type="hidden" name="plan" id="selected-plan-input" value="Pełny Wizerunek (430 zł/mies.)" />
 
         <div class="cfg-group">
@@ -103,18 +102,54 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
         </div>
 
         <button type="submit" class="btn btn-primary submit-full" id="f-submit">
-          <span>Wyślij — oddzwonię w 24h</span>
-          <svg class="icon-shift" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M5 10h10m0 0l-4-4m4 4l-4 4" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
+          <span class="btn-label-group">
+            <span>Wyślij — oddzwonię w 24h</span>
+            <svg class="icon-shift" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M5 10h10m0 0l-4-4m4 4l-4 4" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <!-- Radial dash spinner matching the reference video -->
+          <span class="btn-spinner" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <line x1="12" y1="3" x2="12" y2="6.2" opacity="1" />
+              <line x1="18.36" y1="5.64" x2="16.1" y2="7.9" opacity="0.88" />
+              <line x1="21" y1="12" x2="17.8" y2="12" opacity="0.74" />
+              <line x1="18.36" y1="18.36" x2="16.1" y2="16.1" opacity="0.6" />
+              <line x1="12" y1="21" x2="12" y2="17.8" opacity="0.46" />
+              <line x1="5.64" y1="18.36" x2="7.9" y2="16.1" opacity="0.34" />
+              <line x1="3" y1="12" x2="6.2" y2="12" opacity="0.22" />
+              <line x1="5.64" y1="5.64" x2="7.9" y2="7.9" opacity="0.12" />
+            </svg>
+          </span>
         </button>
 
         <p class="privacy-micro">
-          Wysyłając formularz akceptujesz <a href={`${base}polityka-prywatnosci`}>Politykę prywatności</a>. Zero spamu.
+          Tryb podglądu (formularz niczego nigdzie nie wysyła) • <a href={`${base}polityka-prywatnosci`}>Polityka prywatności</a>
         </p>
 
         <div class="form-feedback" id="f-feedback" hidden></div>
       </form>
+
+      <!-- Hero-Style Magnetic Vector Wipe Canvas Overlay -->
+      <canvas class="submit-wipe-canvas" id="submit-wipe-canvas" aria-hidden="true"></canvas>
+
+      <!-- Solid Accent Confirmation Overlay (appears seamlessly once wave fills card) -->
+      <div class="submit-success-layer" id="submit-success-layer" aria-live="polite" hidden>
+        <div class="ss-check-circle" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 13l4.5 4.5L19 7" />
+          </svg>
+        </div>
+        <h3>Zapytanie odebrane!</h3>
+        <p id="ss-summary-text">
+          Dzięki za kontakt. Przejrzę szczegóły i odezwę się najpóźniej w ciągu 24 godzin roboczych.
+        </p>
+        <span class="ss-plan-badge mono" id="ss-plan-badge">Pełny Wizerunek (430 zł/mies.)</span>
+        <button type="button" class="ss-replay-btn mono" id="ss-replay-btn">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10" /><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" /></svg>
+          <span>Przetestuj ponownie</span>
+        </button>
+      </div>
     </div>
   </div>
   <div class="copy-toast mono" id="copy-toast" role="status" aria-live="polite"></div>
@@ -125,10 +160,18 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
     var pills = document.querySelectorAll('[data-plan-pill]');
     var planInput = document.getElementById('selected-plan-input');
     var form = document.getElementById('forma-contact-form');
+    var cardBox = document.getElementById('contact-card-box');
+    var submitBtn = document.getElementById('f-submit');
     var feedback = document.getElementById('f-feedback');
+    var canvas = document.getElementById('submit-wipe-canvas');
+    var successLayer = document.getElementById('submit-success-layer');
+    var planBadge = document.getElementById('ss-plan-badge');
+    var replayBtn = document.getElementById('ss-replay-btn');
     var toast = document.getElementById('copy-toast');
     var toastTimer = null;
+    var isAnimating = false;
 
+    // One-click copy phone/email toast
     document.querySelectorAll('[data-copy-val]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var val = btn.getAttribute('data-copy-val');
@@ -140,9 +183,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
           toast.textContent = 'Skopiowano: ' + val;
           toast.classList.add('is-open');
           clearTimeout(toastTimer);
-          toastTimer = setTimeout(function () {
-            toast.classList.remove('is-open');
-          }, 2200);
+          toastTimer = setTimeout(function () { toast.classList.remove('is-open'); }, 2200);
         }
       });
     });
@@ -151,45 +192,173 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
       pill.addEventListener('click', function () {
         var val = pill.getAttribute('data-plan-pill');
         if (planInput && val) planInput.value = val;
-        pills.forEach(function (p) {
-          p.classList.toggle('is-picked', p === pill);
-        });
+        pills.forEach(function (p) { p.classList.toggle('is-picked', p === pill); });
       });
     });
 
-    if (form && feedback) {
-      form.addEventListener('submit', async function (e) {
+    // Hero-inspired Kinetic Vector Wave Wipe (bottom -> top fill, replaces pixel squares!)
+    function runVectorWaveWipe(direction, onDone) {
+      if (!canvas || !cardBox || !canvas.getContext) {
+        if (onDone) onDone();
+        return;
+      }
+      var ctx = canvas.getContext('2d');
+      var rect = cardBox.getBoundingClientRect();
+      var w = rect.width;
+      var h = rect.height;
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      canvas.style.opacity = '1';
+
+      var cs = getComputedStyle(document.documentElement);
+      var accentHex = cs.getPropertyValue('--accent').trim() || '#3b82f6';
+      var accentRgb = cs.getPropertyValue('--accent-rgb').trim() || '59, 130, 246';
+
+      // Build grid of Hero-style magnetic dashes across the card
+      var sp = 22;
+      var cols = Math.ceil(w / sp) + 1;
+      var rows = Math.ceil(h / sp) + 1;
+      var dashes = [];
+      for (var r = 0; r < rows; r++) {
+        for (var c = 0; c < cols; c++) {
+          var cx = c * sp + (r % 2 === 0 ? 0 : sp * 0.5);
+          var cy = r * sp;
+          // Staggered organic wave offset (higher variance = liquid magnetic front)
+          var jitter = Math.sin(c * 0.55) * 0.11 + (Math.random() - 0.5) * 0.14;
+          dashes.push({
+            x: cx,
+            y: cy,
+            ny: 1 - cy / h, // 0 at bottom, 1 at top
+            jitter: jitter,
+            rotSeed: (Math.random() - 0.5) * 1.4,
+          });
+        }
+      }
+
+      var dur = direction === 'in' ? 680 : 460;
+      var start = performance.now();
+
+      function frame(now) {
+        var raw = Math.min(1, (now - start) / dur);
+        var p = direction === 'in'
+          ? 1 - Math.pow(1 - raw, 2.3)
+          : 1 - Math.pow(raw, 2.1);
+
+        ctx.clearRect(0, 0, w, h);
+
+        // 1. Rising solid accent curtain slightly behind the vector wave front
+        var curtainFront = Math.max(0, Math.min(1, (p - 0.16) / 0.84));
+        if (curtainFront > 0.005) {
+          var curtainY = h * (1 - curtainFront);
+          ctx.fillStyle = accentHex;
+          ctx.beginPath();
+          ctx.moveTo(0, h);
+          ctx.lineTo(0, curtainY);
+          // Subtle organic wave crest along the top edge of the fill
+          for (var sx = 0; sx <= w; sx += 28) {
+            var waveY = curtainY + Math.sin(sx * 0.025 + raw * 9) * (1 - curtainFront) * 18;
+            ctx.lineTo(sx, waveY);
+          }
+          ctx.lineTo(w, curtainY);
+          ctx.lineTo(w, h);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // 2. Hero-style magnetic vector dashes surging ahead of the curtain
+        for (var i = 0; i < dashes.length; i++) {
+          var d = dashes[i];
+          var local = (p * 1.32 - (d.ny + d.jitter)) / 0.34;
+          if (local <= 0 || local >= 1.55) continue;
+
+          var clamped = Math.min(1, local);
+          var len = 7 + clamped * 19;
+          var thickness = 2.4 + clamped * 7.5;
+          var angle = (1 - clamped) * (0.9 + d.rotSeed);
+          var alpha = local < 1 ? Math.min(1, 0.35 + clamped * 0.75) : Math.max(0, 1 - (local - 1) / 0.55);
+
+          ctx.save();
+          ctx.translate(d.x, d.y);
+          ctx.rotate(angle);
+          ctx.beginPath();
+          ctx.moveTo(-len * 0.5, 0);
+          ctx.lineTo(len * 0.5, 0);
+          ctx.strokeStyle = 'rgba(' + accentRgb + ',' + alpha.toFixed(2) + ')';
+          ctx.lineWidth = thickness;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        if (raw < 1) {
+          requestAnimationFrame(frame);
+        } else {
+          if (direction === 'in') {
+            ctx.fillStyle = accentHex;
+            ctx.fillRect(0, 0, w, h);
+          } else {
+            ctx.clearRect(0, 0, w, h);
+            canvas.style.opacity = '0';
+          }
+          if (onDone) onDone();
+        }
+      }
+      requestAnimationFrame(frame);
+    }
+
+    if (form && submitBtn && cardBox && successLayer) {
+      form.addEventListener('submit', function (e) {
         e.preventDefault();
+        if (isAnimating) return;
+
         var n = document.getElementById('f-name').value.trim();
         var c = document.getElementById('f-contact').value.trim();
         if (!n || !c) {
           feedback.hidden = false;
           feedback.className = 'form-feedback is-err';
-          feedback.textContent = 'Wpisz proszę imię oraz telefon lub e-mail, żebym mógł odpowiedzieć.';
+          feedback.textContent = 'Wpisz proszę imię oraz telefon lub e-mail, aby przetestować wysyłkę.';
           return;
         }
-        var fd = new FormData(form);
-        var key = fd.get('access_key');
-        if (!key || key === 'YOUR_WEB3FORMS_ACCESS_KEY') {
-          feedback.hidden = false;
-          feedback.className = 'form-feedback is-ok';
-          feedback.textContent = 'Wiadomość odebrana (podgląd testowy — po wklejeniu klucza Web3Forms w siteConfig.ts zapytania trafią na Twój e-mail).';
-          form.reset();
-          return;
+        feedback.hidden = true;
+        isAnimating = true;
+
+        // Phase 1: Dim inputs + radial dash spinner inside submit button
+        cardBox.classList.add('is-submitting');
+        submitBtn.disabled = true;
+
+        if (planBadge && planInput) {
+          planBadge.textContent = planInput.value;
         }
-        try {
-          var res = await fetch('https://api.web3forms.com/submit', { method: 'POST', body: fd });
-          if (res.ok) {
-            feedback.hidden = false;
-            feedback.className = 'form-feedback is-ok';
-            feedback.textContent = 'Dzięki! Odezwę się najpóźniej w ciągu 24 godzin.';
-            form.reset();
-          }
-        } catch (err) {
-          feedback.hidden = false;
-          feedback.className = 'form-feedback is-err';
-          feedback.textContent = 'Błąd połączenia — zadzwoń proszę bezpośrednio.';
-        }
+
+        // Phase 2: Hero magnetic vector wave sweeps up from bottom -> top
+        setTimeout(function () {
+          runVectorWaveWipe('in', function () {
+            // Phase 3: Show solid accent confirmation card
+            successLayer.hidden = false;
+            requestAnimationFrame(function () {
+              successLayer.classList.add('is-shown');
+            });
+            isAnimating = false;
+          });
+        }, 560);
+      });
+    }
+
+    if (replayBtn && successLayer && cardBox && submitBtn && form) {
+      replayBtn.addEventListener('click', function () {
+        if (isAnimating) return;
+        isAnimating = true;
+        successLayer.classList.remove('is-shown');
+        setTimeout(function () {
+          successLayer.hidden = true;
+          cardBox.classList.remove('is-submitting');
+          submitBtn.disabled = false;
+          runVectorWaveWipe('out', function () {
+            isAnimating = false;
+          });
+        }, 180);
       });
     }
   })();
@@ -323,8 +492,10 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
     line-height: 1.55;
   }
 
-  /* Interactive Configurator Form */
+  /* Interactive Configurator Form + Submit Wipe Animation */
   .contact-box {
+    position: relative;
+    overflow: hidden;
     padding: clamp(1.5rem, 3.5vw, 2.35rem);
     box-shadow: var(--specular-edge), var(--shadow-float);
   }
@@ -333,6 +504,13 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
     display: flex;
     flex-direction: column;
     gap: 1.2rem;
+    transition: opacity 0.3s ease;
+  }
+
+  .contact-box.is-submitting .cfg-group {
+    opacity: 0.42;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
   }
 
   .cfg-group {
@@ -367,15 +545,8 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
     transition: all 0.2s var(--ease-spring);
   }
 
-  .pick-pill span {
-    font-size: 0.78rem;
-    font-weight: 600;
-  }
-
-  .pick-pill b {
-    font-size: 0.75rem;
-    color: var(--text-muted);
-  }
+  .pick-pill span { font-size: 0.78rem; font-weight: 600; }
+  .pick-pill b { font-size: 0.75rem; color: var(--text-muted); }
 
   .pick-pill.is-picked {
     background: var(--accent-soft);
@@ -383,9 +554,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
     box-shadow: inset 0 0 0 1px var(--accent);
   }
 
-  .pick-pill.is-picked b {
-    color: var(--accent);
-  }
+  .pick-pill.is-picked b { color: var(--accent); }
 
   .cfg-group input,
   .cfg-group textarea {
@@ -407,8 +576,47 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
   }
 
   .submit-full {
+    position: relative;
     width: 100%;
     margin-top: 0.25rem;
+  }
+
+  .btn-label-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  .btn-spinner {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transform: scale(0.7);
+    transition: opacity 0.2s ease, transform 0.25s var(--ease-spring);
+    pointer-events: none;
+  }
+
+  .contact-box.is-submitting .btn-label-group {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  .contact-box.is-submitting .btn-spinner {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .contact-box.is-submitting .btn-spinner svg {
+    animation: radialSpin 0.8s linear infinite;
+  }
+
+  @keyframes radialSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
   }
 
   .privacy-micro {
@@ -429,16 +637,106 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
     font-weight: 550;
   }
 
-  .is-ok {
-    background: rgba(16, 185, 129, 0.14);
-    color: #10b981;
-    border: 1px solid rgba(16, 185, 129, 0.35);
-  }
-
   .is-err {
     background: rgba(245, 158, 11, 0.14);
     color: #f59e0b;
     border: 1px solid rgba(245, 158, 11, 0.35);
+  }
+
+  /* Canvas Wipe & Solid Accent Confirmation Layer */
+  .submit-wipe-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 10;
+    opacity: 0;
+  }
+
+  .submit-success-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 12;
+    background-color: var(--accent);
+    color: var(--accent-fg);
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 0.75rem;
+    opacity: 0;
+    transform: scale(0.96);
+    transition: opacity 0.3s ease, transform 0.38s var(--ease-spring);
+  }
+
+  .submit-success-layer.is-shown {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .ss-check-circle {
+    width: 3.1rem;
+    height: 3.1rem;
+    border-radius: 50%;
+    background-color: var(--accent-fg);
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.35rem;
+    transform: scale(0.5);
+    transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .submit-success-layer.is-shown .ss-check-circle {
+    transform: scale(1);
+  }
+
+  .submit-success-layer h3 {
+    color: var(--accent-fg);
+    font-size: clamp(1.45rem, 2.2vw, 1.85rem);
+  }
+
+  .submit-success-layer p {
+    font-size: 0.94rem;
+    max-width: 34ch;
+    line-height: 1.55;
+    opacity: 0.88;
+  }
+
+  .ss-plan-badge {
+    margin-top: 0.25rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: var(--radius-pill);
+    font-size: 0.72rem;
+    font-weight: 600;
+    border: 1px solid currentColor;
+    opacity: 0.85;
+  }
+
+  .ss-replay-btn {
+    margin-top: 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid currentColor;
+    background: transparent;
+    color: var(--accent-fg);
+    font-size: 0.74rem;
+    font-weight: 600;
+    cursor: pointer;
+    opacity: 0.85;
+    transition: opacity 0.2s ease, transform 0.2s var(--ease-spring);
+  }
+
+  .ss-replay-btn:hover {
+    opacity: 1;
+    transform: translate3d(0, -1px, 0);
   }
 
   @media (max-width: 520px) {
