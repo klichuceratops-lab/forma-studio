@@ -312,6 +312,13 @@ import { siteConfig } from '../data/siteConfig';
       }
       ensureTickerCoverage();
       window.addEventListener('resize', ensureTickerCoverage);
+
+      if (window.matchMedia('(pointer: fine)').matches) {
+        tickerBar.addEventListener('pointermove', function (e) {
+          var r = tickerBar.getBoundingClientRect();
+          tickerBar.style.setProperty('--tx', (e.clientX - r.left).toFixed(1) + 'px');
+        });
+      }
     }
   })();
 </script>
@@ -436,9 +443,43 @@ import { siteConfig } from '../data/siteConfig';
     padding-block: 0.82rem;
     overflow: hidden;
     user-select: none;
+    cursor: default;
+    --tx: 50%;
+  }
+
+  .ticker-bar::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background: radial-gradient(240px circle at var(--tx) 50%, rgba(var(--accent-rgb), 0.14), transparent 72%);
+    opacity: 0;
+    transition: opacity 0.28s ease;
+  }
+
+  .ticker-bar::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    pointer-events: none;
+    z-index: 3;
+    background: radial-gradient(190px circle at var(--tx) 0%, var(--accent), transparent 75%);
+    opacity: 0;
+    transition: opacity 0.28s ease;
+  }
+
+  .ticker-bar:hover::before,
+  .ticker-bar:hover::after {
+    opacity: 1;
   }
 
   .ticker-group {
+    position: relative;
+    z-index: 1;
     flex-shrink: 0;
     display: flex;
     align-items: center;
@@ -453,8 +494,23 @@ import { siteConfig } from '../data/siteConfig';
     will-change: transform;
   }
 
-  .ticker-bar:hover .ticker-group { animation-play-state: paused; }
-  .ticker-group .sep { color: var(--accent); font-size: 0.65rem; }
+  .ticker-group span:not(.sep) {
+    transition: color 0.22s ease;
+  }
+
+  .ticker-group span:not(.sep):hover {
+    color: var(--text-primary);
+  }
+
+  .ticker-group .sep {
+    color: var(--accent);
+    font-size: 0.65rem;
+    transition: transform 0.35s var(--ease-spring), filter 0.25s ease;
+  }
+
+  .ticker-bar:hover .ticker-group .sep {
+    transform: rotate(45deg) scale(1.18);
+  }
 
   @keyframes tickerSlide {
     from { transform: translate3d(0, 0, 0); }
