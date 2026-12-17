@@ -196,7 +196,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
       });
     });
 
-    // Hero-inspired Kinetic Vector Wave Wipe (bottom -> top fill, replaces pixel squares!)
+    // Hero-inspired Kinetic Magnetic Dash Wave (smooth even wave, dashes take center stage!)
     function runVectorWaveWipe(direction, onDone) {
       if (!canvas || !cardBox || !canvas.getContext) {
         if (onDone) onDone();
@@ -216,8 +216,8 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
       var accentHex = cs.getPropertyValue('--accent').trim() || '#3b82f6';
       var accentRgb = cs.getPropertyValue('--accent-rgb').trim() || '59, 130, 246';
 
-      // Build grid of Hero-style magnetic dashes across the card
-      var sp = 22;
+      // Denser Hero-style magnetic dash field
+      var sp = 17;
       var cols = Math.ceil(w / sp) + 1;
       var rows = Math.ceil(h / sp) + 1;
       var dashes = [];
@@ -225,59 +225,43 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
         for (var c = 0; c < cols; c++) {
           var cx = c * sp + (r % 2 === 0 ? 0 : sp * 0.5);
           var cy = r * sp;
-          // Staggered organic wave offset (higher variance = liquid magnetic front)
-          var jitter = Math.sin(c * 0.55) * 0.11 + (Math.random() - 0.5) * 0.14;
+          // Single gentle horizontal wave across full width + micro organic variance (zero spiky triangles!)
+          var nx = cx / Math.max(1, w);
+          var gentleWave = Math.sin(nx * Math.PI) * 0.045;
+          var microJitter = (Math.random() - 0.5) * 0.035;
           dashes.push({
             x: cx,
             y: cy,
             ny: 1 - cy / h, // 0 at bottom, 1 at top
-            jitter: jitter,
-            rotSeed: (Math.random() - 0.5) * 1.4,
+            offset: gentleWave + microJitter,
+            phase: nx * 2.2 + (cy / h) * 1.4,
           });
         }
       }
 
-      var dur = direction === 'in' ? 680 : 460;
+      var dur = direction === 'in' ? 860 : 520;
       var start = performance.now();
 
       function frame(now) {
         var raw = Math.min(1, (now - start) / dur);
         var p = direction === 'in'
-          ? 1 - Math.pow(1 - raw, 2.3)
-          : 1 - Math.pow(raw, 2.1);
+          ? 1 - Math.pow(1 - raw, 2.2)
+          : 1 - Math.pow(raw, 2.0);
 
         ctx.clearRect(0, 0, w, h);
 
-        // 1. Rising solid accent curtain slightly behind the vector wave front
-        var curtainFront = Math.max(0, Math.min(1, (p - 0.16) / 0.84));
-        if (curtainFront > 0.005) {
-          var curtainY = h * (1 - curtainFront);
-          ctx.fillStyle = accentHex;
-          ctx.beginPath();
-          ctx.moveTo(0, h);
-          ctx.lineTo(0, curtainY);
-          // Subtle organic wave crest along the top edge of the fill
-          for (var sx = 0; sx <= w; sx += 28) {
-            var waveY = curtainY + Math.sin(sx * 0.025 + raw * 9) * (1 - curtainFront) * 18;
-            ctx.lineTo(sx, waveY);
-          }
-          ctx.lineTo(w, curtainY);
-          ctx.lineTo(w, h);
-          ctx.closePath();
-          ctx.fill();
-        }
-
-        // 2. Hero-style magnetic vector dashes surging ahead of the curtain
+        // 1. Wide, prominent band of Hero magnetic dashes sweeping evenly from bottom to top
         for (var i = 0; i < dashes.length; i++) {
           var d = dashes[i];
-          var local = (p * 1.32 - (d.ny + d.jitter)) / 0.34;
-          if (local <= 0 || local >= 1.55) continue;
+          var local = (p * 1.45 - (d.ny + d.offset)) / 0.58;
+          if (local <= 0) continue;
 
           var clamped = Math.min(1, local);
-          var len = 7 + clamped * 19;
-          var thickness = 2.4 + clamped * 7.5;
-          var angle = (1 - clamped) * (0.9 + d.rotSeed);
-          var alpha = local < 1 ? Math.min(1, 0.35 + clamped * 0.75) : Math.max(0, 1 - (local - 1) / 0.55);
+          // Smooth magnetic compass alignment as wave passes through each dash
+          var len = 5 + clamped * 14;
+          var thickness = 1.9 + Math.pow(clamped, 1.5) * 4.2;
+          var angle = (1 - clamped) * 1.15 + Math.sin(d.phase + raw * 4.5) * (1 - clamped) * 0.35;
+          var alpha = Math.min(0.96, 0.25 + clamped * 0.78);
 
           ctx.save();
           ctx.translate(d.x, d.y);
@@ -290,6 +274,22 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
           ctx.lineCap = 'round';
           ctx.stroke();
           ctx.restore();
+        }
+
+        // 2. Delayed, subtle solid fill rising ONLY after the magnetic dashes have swept well ahead
+        var curtainFront = Math.max(0, Math.min(1, (p - 0.44) / 0.56));
+        if (curtainFront > 0.005) {
+          var curtainY = h * (1 - curtainFront);
+          var grad = ctx.createLinearGradient(0, Math.max(0, curtainY - 64), 0, Math.min(h, curtainY + 28));
+          grad.addColorStop(0, 'rgba(' + accentRgb + ', 0)');
+          grad.addColorStop(0.55, 'rgba(' + accentRgb + ', 0.65)');
+          grad.addColorStop(1, accentHex);
+
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, Math.max(0, curtainY - 64), w, 92);
+
+          ctx.fillStyle = accentHex;
+          ctx.fillRect(0, Math.min(h, curtainY + 26), w, h);
         }
 
         if (raw < 1) {
