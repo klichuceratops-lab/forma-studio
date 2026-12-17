@@ -55,7 +55,8 @@ import { siteConfig } from '../data/siteConfig';
         </div>
       </div>
 
-      <div class="sim-right">
+      <div class="sim-right" id="sim-summary-box">
+        <div class="sim-pulse-ring" id="sim-pulse-ring" aria-hidden="true"></div>
         <div class="sim-compare-row">
           <div class="sim-stat-old">
             <span class="mono">TYPOWA AGENCJA NA START</span>
@@ -149,7 +150,7 @@ import { siteConfig } from '../data/siteConfig';
 
 <script is:inline>
   (function () {
-    // 1. Interactive Subscription Calculator
+    // 1. Interactive Subscription Calculator with Click Ripple & Animated Counter
     var chkWs = document.getElementById('sim-chk-workspace');
     var chkGg = document.getElementById('sim-chk-google');
     var chkSm = document.getElementById('sim-chk-social');
@@ -158,8 +159,60 @@ import { siteConfig } from '../data/siteConfig';
     var elPrice = document.getElementById('sim-monthly-price');
     var btnApply = document.getElementById('sim-apply-btn');
     var planCards = document.querySelectorAll('[data-plan-card]');
+    var simSummary = document.getElementById('sim-summary-box');
 
-    function syncSim() {
+    var curAgency = 6800;
+    var curMonthly = 430;
+    var animHandles = {};
+
+    function animateValue(key, el, from, to, formatFn) {
+      if (!el) return;
+      if (animHandles[key]) cancelAnimationFrame(animHandles[key]);
+      if (from === to) {
+        el.textContent = formatFn(to);
+        return;
+      }
+      var start = performance.now();
+      var dur = 340;
+      el.classList.remove('num-bump');
+      void el.offsetWidth;
+      el.classList.add('num-bump');
+
+      function step(now) {
+        var t = Math.min(1, (now - start) / dur);
+        var eased = 1 - Math.pow(1 - t, 3);
+        var val = Math.round(from + (to - from) * eased);
+        el.textContent = formatFn(val);
+        if (t < 1) {
+          animHandles[key] = requestAnimationFrame(step);
+        }
+      }
+      animHandles[key] = requestAnimationFrame(step);
+    }
+
+    function spawnRipple(targetEl, clientX, clientY) {
+      if (!targetEl) return;
+      var rect = targetEl.getBoundingClientRect();
+      var x = clientX ? clientX - rect.left : rect.width * 0.15;
+      var y = clientY ? clientY - rect.top : rect.height * 0.5;
+      var rip = document.createElement('span');
+      rip.className = 'click-pulse-wave';
+      rip.style.left = x + 'px';
+      rip.style.top = y + 'px';
+      targetEl.appendChild(rip);
+      setTimeout(function () {
+        rip.remove();
+      }, 680);
+    }
+
+    function triggerSummaryPulse() {
+      if (!simSummary) return;
+      simSummary.classList.remove('is-pulsing');
+      void simSummary.offsetWidth;
+      simSummary.classList.add('is-pulsing');
+    }
+
+    function syncSim(animate) {
       if (!chkWs || !chkGg || !chkSm) return;
       [chkWs, chkGg, chkSm].forEach(function (inp) {
         inp.closest('.sim-toggle').classList.toggle('is-checked', inp.checked);
@@ -183,9 +236,23 @@ import { siteConfig } from '../data/siteConfig';
         cardId = 'plan-pro';
       }
 
-      if (elAgency) elAgency.textContent = '~' + agency.toLocaleString('pl-PL') + ' zł';
+      if (animate) {
+        animateValue('agency', elAgency, curAgency, agency, function (v) {
+          return '~' + v.toLocaleString('pl-PL') + ' zł';
+        });
+        animateValue('monthly', elPrice, curMonthly, tierPrice, function (v) {
+          return String(v);
+        });
+        triggerSummaryPulse();
+      } else {
+        if (elAgency) elAgency.textContent = '~' + agency.toLocaleString('pl-PL') + ' zł';
+        if (elPrice) elPrice.textContent = String(tierPrice);
+      }
+
+      curAgency = agency;
+      curMonthly = tierPrice;
+
       if (elName) elName.textContent = tierLabel;
-      if (elPrice) elPrice.textContent = String(tierPrice);
       if (btnApply) btnApply.setAttribute('data-pick-plan', pickVal);
 
       planCards.forEach(function (c) {
@@ -193,10 +260,20 @@ import { siteConfig } from '../data/siteConfig';
       });
     }
 
-    [chkWs, chkGg, chkSm].forEach(function (inp) {
-      if (inp) inp.addEventListener('change', syncSim);
+    document.querySelectorAll('.sim-toggle:not(.is-locked)').forEach(function (lbl) {
+      lbl.addEventListener('pointerdown', function (e) {
+        spawnRipple(lbl, e.clientX, e.clientY);
+      });
     });
-    syncSim();
+
+    [chkWs, chkGg, chkSm].forEach(function (inp) {
+      if (inp) {
+        inp.addEventListener('change', function () {
+          syncSim(true);
+        });
+      }
+    });
+    syncSim(false);
 
     // 2. Crisp Revolut Metal 3D Specular Tilt
     document.querySelectorAll('[data-tilt-card]').forEach(function (card) {
@@ -265,6 +342,8 @@ import { siteConfig } from '../data/siteConfig';
   }
 
   .sim-toggle {
+    position: relative;
+    overflow: hidden;
     display: flex;
     align-items: flex-start;
     gap: 0.8rem;
@@ -273,8 +352,17 @@ import { siteConfig } from '../data/siteConfig';
     border: 1px solid var(--border-hairline);
     background-color: var(--bg-canvas);
     cursor: pointer;
-    transition: border-color 0.2s ease, background-color 0.2s ease;
+    transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.2s var(--ease-spring);
     user-select: none;
+  }
+
+  .sim-toggle:not(.is-locked):hover {
+    border-color: var(--border-strong);
+    transform: translate3d(2px, 0, 0);
+  }
+
+  .sim-toggle:not(.is-locked):active {
+    transform: scale(0.992);
   }
 
   .sim-toggle input {
@@ -293,7 +381,38 @@ import { siteConfig } from '../data/siteConfig';
     cursor: default;
   }
 
+  :global(.click-pulse-wave) {
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    margin-left: -9px;
+    margin-top: -9px;
+    border-radius: 50%;
+    pointer-events: none;
+    background: radial-gradient(
+      circle,
+      rgba(var(--accent-rgb), 0.48) 0%,
+      rgba(var(--accent-rgb), 0.16) 45%,
+      transparent 72%
+    );
+    animation: simRipple 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    z-index: 0;
+  }
+
+  @keyframes simRipple {
+    0% {
+      transform: scale(0.6);
+      opacity: 0.95;
+    }
+    100% {
+      transform: scale(34);
+      opacity: 0;
+    }
+  }
+
   .st-box {
+    position: relative;
+    z-index: 1;
     width: 1.3rem;
     height: 1.3rem;
     border-radius: 6px;
@@ -307,7 +426,7 @@ import { siteConfig } from '../data/siteConfig';
     color: transparent;
     flex-shrink: 0;
     margin-top: 0.12rem;
-    transition: all 0.2s var(--ease-spring);
+    transition: all 0.25s var(--ease-spring);
   }
 
   .sim-toggle.is-checked .st-box,
@@ -315,6 +434,18 @@ import { siteConfig } from '../data/siteConfig';
     background-color: var(--accent);
     border-color: var(--accent);
     color: var(--accent-fg);
+    animation: checkPop 0.35s var(--ease-spring);
+  }
+
+  @keyframes checkPop {
+    0% { transform: scale(0.75); }
+    55% { transform: scale(1.18); }
+    100% { transform: scale(1); }
+  }
+
+  .st-text {
+    position: relative;
+    z-index: 1;
   }
 
   .st-text strong {
@@ -330,6 +461,8 @@ import { siteConfig } from '../data/siteConfig';
   }
 
   .sim-right {
+    position: relative;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -338,6 +471,47 @@ import { siteConfig } from '../data/siteConfig';
     border-radius: var(--radius-md);
     background-color: var(--bg-subtle);
     border: 1px solid var(--border-hairline);
+  }
+
+  .sim-pulse-ring {
+    position: absolute;
+    inset: -30%;
+    pointer-events: none;
+    background: radial-gradient(circle at 50% 50%, rgba(var(--accent-rgb), 0.26) 0%, transparent 62%);
+    opacity: 0;
+    transform: scale(0.45);
+    z-index: 0;
+  }
+
+  .sim-right.is-pulsing .sim-pulse-ring {
+    animation: summaryPulse 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  @keyframes summaryPulse {
+    0% {
+      opacity: 0.95;
+      transform: scale(0.4);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(1.45);
+    }
+  }
+
+  .sim-compare-row,
+  .sim-result-bar {
+    position: relative;
+    z-index: 1;
+  }
+
+  :global(.num-bump) {
+    animation: numBump 0.34s var(--ease-spring);
+  }
+
+  @keyframes numBump {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.08); color: var(--accent); }
+    100% { transform: scale(1); }
   }
 
   .sim-compare-row {
