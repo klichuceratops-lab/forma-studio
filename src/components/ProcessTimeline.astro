@@ -39,11 +39,15 @@ import { siteConfig } from '../data/siteConfig';
         </div>
       </div>
 
-      <!-- Active Day Comparison Card -->
+      <!-- Active Day Comparison Card (grid-stacked for zero-jump directional cross-glide) -->
       <div class="tl-panels">
         {
           siteConfig.timeline.map((step, idx) => (
-            <div class:list={['tl-detail', idx === 0 && 'is-shown']} data-tl-panel={idx} hidden={idx !== 0}>
+            <div
+              class:list={['tl-detail', idx === 0 ? 'is-active' : 'is-after']}
+              data-tl-panel={idx}
+              aria-hidden={idx !== 0 ? 'true' : 'false'}
+            >
               <div class="td-col td-client">
                 <span class="mono td-tag">TWÓJ UDZIAŁ</span>
                 <strong>{step.yourTime}</strong>
@@ -98,6 +102,10 @@ import { siteConfig } from '../data/siteConfig';
 
     function setStep(idx) {
       var clamped = Math.max(0, Math.min(nodes.length - 1, idx));
+      if (clamped === activeIdx && panels[clamped] && panels[clamped].classList.contains('is-active')) {
+        return;
+      }
+      var dir = clamped >= activeIdx ? 'fwd' : 'back';
       activeIdx = clamped;
       nodes.forEach(function (n, i) {
         n.classList.toggle('is-active', i === clamped);
@@ -109,13 +117,11 @@ import { siteConfig } from '../data/siteConfig';
       if (nextBtn) nextBtn.disabled = clamped === nodes.length - 1;
       if (counter) counter.textContent = '0' + (clamped + 1) + ' / 0' + nodes.length;
       panels.forEach(function (p, i) {
-        if (i === clamped) {
-          p.hidden = false;
-          requestAnimationFrame(function () { p.classList.add('is-shown'); });
-        } else {
-          p.classList.remove('is-shown');
-          p.hidden = true;
-        }
+        p.dataset.dir = dir;
+        p.classList.toggle('is-before', i < clamped);
+        p.classList.toggle('is-active', i === clamped);
+        p.classList.toggle('is-after', i > clamped);
+        p.setAttribute('aria-hidden', i === clamped ? 'false' : 'true');
       });
     }
 
@@ -240,25 +246,67 @@ import { siteConfig } from '../data/siteConfig';
     letter-spacing: -0.015em;
   }
 
+  .tl-panels {
+    display: grid;
+    overflow: hidden;
+    padding: 2px;
+    margin: -2px;
+  }
+
   .tl-detail {
+    grid-area: 1 / 1;
     display: grid;
     grid-template-columns: 1fr;
     gap: 1.15rem;
+    pointer-events: none;
+    visibility: hidden;
     opacity: 0;
-    transform: translate3d(0, 10px, 0);
-    transition: opacity 0.32s var(--ease-spring), transform 0.32s var(--ease-spring);
+    transition:
+      opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0s linear 0.42s;
   }
 
-  .tl-detail.is-shown {
+  .tl-detail.is-active {
+    pointer-events: auto;
+    visibility: visible;
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    z-index: 2;
+    transition:
+      opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0s linear 0s;
   }
 
   .td-col {
     padding: 1.4rem 1.5rem;
     border-radius: var(--radius-md);
     border: 1px solid var(--border-hairline);
+    transition:
+      transform 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.3s ease;
+    will-change: transform, opacity;
   }
+
+  .tl-detail.is-before .td-col {
+    opacity: 0;
+    transform: translate3d(-28px, 0, 0) scale(0.985);
+  }
+
+  .tl-detail.is-after .td-col {
+    opacity: 0;
+    transform: translate3d(28px, 0, 0) scale(0.985);
+  }
+
+  .tl-detail.is-active .td-col {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  /* Subtle directional 2-card stagger so the two tiles flow organically instead of hopping like one stiff block */
+  .tl-detail.is-active[data-dir='fwd'] .td-client { transition-delay: 0ms; }
+  .tl-detail.is-active[data-dir='fwd'] .td-studio { transition-delay: 55ms; }
+  .tl-detail.is-active[data-dir='back'] .td-studio { transition-delay: 0ms; }
+  .tl-detail.is-active[data-dir='back'] .td-client { transition-delay: 55ms; }
 
   .td-client {
     background-color: var(--bg-subtle);
