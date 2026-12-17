@@ -54,7 +54,8 @@
     }
 
     function resetButtonSilently() {
-      // Disable transitions for 1 frame so the hidden button never flashes back into view
+      // Ensure we are truly at top before restoring scroll-behavior and unlocking visibility
+      window.scrollTo({ top: 0, behavior: 'instant' });
       btn.style.transition = 'none';
       btn.classList.remove('is-igniting', 'is-launching', 'is-visible');
       btn.style.transform = '';
@@ -62,6 +63,7 @@
       btn.style.pointerEvents = '';
       void btn.offsetWidth;
       btn.style.transition = '';
+      document.documentElement.style.scrollBehavior = '';
       launching = false;
       syncVisibility();
     }
@@ -69,23 +71,24 @@
     function runSyncedLiftoff(duration) {
       var startY = window.scrollY;
       var startTime = performance.now();
+      // Bypass global html { scroll-behavior: smooth } so scroll never lags behind the rocket
+      document.documentElement.style.scrollBehavior = 'auto';
       btn.style.transition = 'none';
       btn.style.pointerEvents = 'none';
 
       function step(now) {
         var t = Math.min(1, (now - startTime) / duration);
-        // Shared smooth liftoff curve (accelerates cleanly from frame 0, lands softly)
         var ease = t < 0.45
           ? 2.47 * t * t * t
           : 1 - Math.pow(1 - t, 3) * 1.65;
         ease = Math.max(0, Math.min(1, ease));
 
-        // 1. Scroll page in exact lockstep with rocket flight
-        window.scrollTo(0, Math.round(startY * (1 - ease)));
+        // 1. Instant frame-locked scroll synced 1:1 with rocket
+        window.scrollTo({ top: Math.round(startY * (1 - ease)), behavior: 'instant' });
 
         // 2. Move rocket upwards synced to the exact same ease curve
         var liftY = -280 * ease;
-        var fadeOpacity = t < 0.58 ? 1 : Math.max(0, 1 - (t - 0.58) / 0.32);
+        var fadeOpacity = t < 0.55 ? 1 : Math.max(0, 1 - (t - 0.55) / 0.3);
         btn.style.transform = 'translate3d(0,' + liftY.toFixed(1) + 'px,0) scale(' + (1 + ease * 0.06).toFixed(3) + ')';
         btn.style.opacity = fadeOpacity.toFixed(3);
 
