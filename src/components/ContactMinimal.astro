@@ -43,28 +43,63 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
         </div>
       </div>
 
-      <!-- Concise 5-item decision FAQ -->
-      <div class="mini-faq">
-        <details open>
-          <summary>Czy domena .pl należy do mojej firmy?</summary>
-          <p>Tak — domena jest rejestrowana na Twoje dane. Ja jedynie pilnuję jej odnowień, DNS-ów i certyfikatów.</p>
-        </details>
-        <details>
-          <summary>Jak wyglądają aktualizacje w ramach abonamentu?</summary>
-          <p>Podsyłasz nowe zdjęcia lub zmiany cennika mailem/telefonem, a w ciągu 24–48h roboczych wszystko jest wdrożone na stronie bez dopłat.</p>
-        </details>
-        <details>
-          <summary>Co dzieje się po upływie 12 miesięcy umowy?</summary>
-          <p>Umowa przechodzi na czas nieokreślony z krótkim wypowiedzeniem. Jeśli kiedyś zechcesz się rozstać, przekazuję pełny dostęp do domeny i poczty bez żadnych blokad.</p>
-        </details>
-        <details>
-          <summary>Czy dostaję jedną stałą fakturę w koszty firmy?</summary>
-          <p>Tak — jedna przewidywalna faktura co miesiąc zamiast osobnych rachunków za domenę, serwer, SSL i poprawki.</p>
-        </details>
-        <details>
-          <summary>Mam już starą stronę i domenę — pomożesz z przeniesieniem?</summary>
-          <p>Przejmuję cały proces techniczny na siebie, zachowując ciągłość działania obecnego adresu i poczty.</p>
-        </details>
+      <!-- Concise 5-item decision FAQ with smooth accordion animation -->
+      <div class="mini-faq" id="mini-faq">
+        <div class="faq-item is-open">
+          <button type="button" class="faq-trigger" aria-expanded="true">
+            <span class="faq-q">Czy domena .pl należy do mojej firmy?</span>
+            <span class="faq-plus" aria-hidden="true"><span></span><span></span></span>
+          </button>
+          <div class="faq-panel">
+            <div class="faq-panel-inner">
+              <p>Tak — domena jest rejestrowana na Twoje dane. Ja jedynie pilnuję jej odnowień, DNS-ów i certyfikatów.</p>
+            </div>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button type="button" class="faq-trigger" aria-expanded="false">
+            <span class="faq-q">Jak wyglądają aktualizacje w ramach abonamentu?</span>
+            <span class="faq-plus" aria-hidden="true"><span></span><span></span></span>
+          </button>
+          <div class="faq-panel">
+            <div class="faq-panel-inner">
+              <p>Podsyłasz nowe zdjęcia lub zmiany cennika mailem/telefonem, a w ciągu 24–48h roboczych wszystko jest wdrożone na stronie bez dopłat.</p>
+            </div>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button type="button" class="faq-trigger" aria-expanded="false">
+            <span class="faq-q">Co dzieje się po upływie 12 miesięcy umowy?</span>
+            <span class="faq-plus" aria-hidden="true"><span></span><span></span></span>
+          </button>
+          <div class="faq-panel">
+            <div class="faq-panel-inner">
+              <p>Umowa przechodzi na czas nieokreślony z krótkim wypowiedzeniem. Jeśli kiedyś zechcesz się rozstać, przekazuję pełny dostęp do domeny i poczty bez żadnych blokad.</p>
+            </div>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button type="button" class="faq-trigger" aria-expanded="false">
+            <span class="faq-q">Czy dostaję jedną stałą fakturę w koszty firmy?</span>
+            <span class="faq-plus" aria-hidden="true"><span></span><span></span></span>
+          </button>
+          <div class="faq-panel">
+            <div class="faq-panel-inner">
+              <p>Tak — jedna przewidywalna faktura co miesiąc zamiast osobnych rachunków za domenę, serwer, SSL i poprawki.</p>
+            </div>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button type="button" class="faq-trigger" aria-expanded="false">
+            <span class="faq-q">Mam już starą stronę i domenę — pomożesz z przeniesieniem?</span>
+            <span class="faq-plus" aria-hidden="true"><span></span><span></span></span>
+          </button>
+          <div class="faq-panel">
+            <div class="faq-panel-inner">
+              <p>Przejmuję cały proces techniczny na siebie, zachowując ciągłość działania obecnego adresu i poczty.</p>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -256,6 +291,25 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
           clearTimeout(toastTimer);
           toastTimer = setTimeout(function () { toast.classList.remove('is-open'); }, 2300);
         }
+      });
+    });
+
+    // Smooth animated FAQ accordion
+    var faqItems = document.querySelectorAll('#mini-faq .faq-item');
+    faqItems.forEach(function (item) {
+      var trigger = item.querySelector('.faq-trigger');
+      if (!trigger) return;
+      trigger.addEventListener('click', function () {
+        var willOpen = !item.classList.contains('is-open');
+        faqItems.forEach(function (other) {
+          if (other !== item && other.classList.contains('is-open')) {
+            other.classList.remove('is-open');
+            var otherBtn = other.querySelector('.faq-trigger');
+            if (otherBtn) otherBtn.setAttribute('aria-expanded', 'false');
+          }
+        });
+        item.classList.toggle('is-open', willOpen);
+        trigger.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
       });
     });
 
@@ -684,30 +738,133 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
     border-top: 1px solid var(--border-hairline);
   }
 
-  .mini-faq details {
-    padding-block: 1rem;
+  .faq-item {
     border-bottom: 1px solid var(--border-hairline);
+    transition: border-color 0.3s ease;
   }
 
-  .mini-faq summary {
+  .faq-item.is-open {
+    border-bottom-color: rgba(var(--accent-rgb), 0.32);
+  }
+
+  .faq-trigger {
+    width: 100%;
+    padding-block: 1.05rem;
+    background: none;
+    border: none;
+    text-align: left;
+    color: var(--text-primary);
     font-size: 0.94rem;
     font-weight: 650;
     cursor: pointer;
-    list-style: none;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 1rem;
+    transition: color 0.22s ease;
   }
 
-  .mini-faq summary::-webkit-details-marker { display: none; }
-  .mini-faq summary::after { content: '+'; font-family: var(--font-mono); color: var(--accent); font-size: 1.1rem; }
-  .mini-faq details[open] summary::after { content: '−'; }
+  .faq-trigger:hover {
+    color: var(--accent);
+  }
 
-  .mini-faq p {
-    margin-top: 0.55rem;
+  .faq-q {
+    line-height: 1.38;
+  }
+
+  .faq-plus {
+    position: relative;
+    width: 1.65rem;
+    height: 1.65rem;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: transparent;
+    transition: background-color 0.24s ease, transform 0.36s var(--ease-spring);
+  }
+
+  .faq-trigger:hover .faq-plus {
+    background-color: var(--accent-soft);
+  }
+
+  .faq-item.is-open .faq-plus {
+    background-color: var(--accent-soft);
+    transform: rotate(90deg);
+  }
+
+  .faq-plus span {
+    position: absolute;
+    background-color: var(--accent);
+    border-radius: 99px;
+    transition: transform 0.34s var(--ease-spring), opacity 0.24s ease;
+  }
+
+  /* Horizontal bar (becomes minus when rotated 90deg -> so wait: if parent rotates 90deg, the vertical bar becomes horizontal!) */
+  .faq-plus span:first-child {
+    width: 11px;
+    height: 2px;
+  }
+
+  .faq-plus span:last-child {
+    width: 2px;
+    height: 11px;
+  }
+
+  /* When parent rotates 90deg, first-child turns vertical -> collapse it, while last-child turns horizontal! */
+  .faq-item.is-open .faq-plus span:first-child {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+
+  .faq-panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .faq-item.is-open .faq-panel {
+    grid-template-rows: 1fr;
+  }
+
+  .faq-panel-inner {
+    overflow: hidden;
+  }
+
+  .faq-panel-inner p {
+    position: relative;
+    padding: 0 0.25rem 1.15rem 0.9rem;
     font-size: 0.87rem;
     color: var(--text-secondary);
-    line-height: 1.55;
+    line-height: 1.58;
+    opacity: 0;
+    transform: translate3d(0, -6px, 0);
+    transition: opacity 0.28s ease, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .faq-panel-inner p::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.18rem;
+    bottom: 1.25rem;
+    width: 2px;
+    border-radius: 99px;
+    background-color: var(--accent);
+    transform-origin: 50% 0%;
+    transform: scaleY(0);
+    opacity: 0.75;
+    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.06s;
+  }
+
+  .faq-item.is-open .faq-panel-inner p {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+
+  .faq-item.is-open .faq-panel-inner p::before {
+    transform: scaleY(1);
   }
 
   /* Interactive Configurator Form + Submit Wipe Animation */
