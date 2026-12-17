@@ -15,7 +15,7 @@
 
   --text-primary: #0d0f12;
   --text-secondary: #4a4f59;
-  --text-muted: #787e8a;
+  --text-muted: #5c6370;
 
   --border-hairline: rgba(13, 15, 18, 0.08);
   --border-strong: rgba(13, 15, 18, 0.16);
@@ -39,7 +39,7 @@
 
   --text-primary: #f4f5f7;
   --text-secondary: #9ba1ae;
-  --text-muted: #646b78;
+  --text-muted: #8a93a4;
 
   --border-hairline: rgba(255, 255, 255, 0.08);
   --border-strong: rgba(255, 255, 255, 0.16);
@@ -51,10 +51,11 @@
   --particle-base: 235, 240, 250;
 }
 
-/* Accents (No purple!) */
+/* Signature Cobalt Blue Accent (WCAG AA button contrast >= 5.1:1) */
 :root,
 [data-accent='cobalt'] {
   --accent: #0055ff;
+  --accent-btn: #0055ff;
   --accent-rgb: 0, 85, 255;
   --accent-fg: #ffffff;
   --accent-soft: rgba(0, 85, 255, 0.1);
@@ -62,77 +63,10 @@
 [data-theme='dark'][data-accent='cobalt'],
 [data-theme='dark']:not([data-accent]) {
   --accent: #3b82f6;
+  --accent-btn: #2563eb;
   --accent-rgb: 59, 130, 246;
   --accent-fg: #ffffff;
   --accent-soft: rgba(59, 130, 246, 0.16);
-}
-
-[data-accent='emerald'] {
-  --accent: #188038;
-  --accent-rgb: 24, 128, 56;
-  --accent-fg: #ffffff;
-  --accent-soft: rgba(24, 128, 56, 0.11);
-}
-[data-theme='dark'][data-accent='emerald'] {
-  --accent: #34a853;
-  --accent-rgb: 52, 168, 83;
-  --accent-fg: #041208;
-  --accent-soft: rgba(52, 168, 83, 0.16);
-}
-
-[data-accent='copper'] {
-  --accent: #c85a17;
-  --accent-rgb: 200, 90, 23;
-  --accent-fg: #ffffff;
-  --accent-soft: rgba(200, 90, 23, 0.11);
-}
-[data-theme='dark'][data-accent='copper'] {
-  --accent: #f59e0b;
-  --accent-rgb: 245, 158, 11;
-  --accent-fg: #140c02;
-  --accent-soft: rgba(245, 158, 11, 0.16);
-}
-
-/* 4. Acid Lime (Inspired by reference video - ultra crisp on Obsidian Dark) */
-[data-accent='lime'] {
-  --accent: #4d7c0f;
-  --accent-rgb: 77, 124, 15;
-  --accent-fg: #ffffff;
-  --accent-soft: rgba(77, 124, 15, 0.11);
-}
-[data-theme='dark'][data-accent='lime'] {
-  --accent: #bef264;
-  --accent-rgb: 190, 242, 100;
-  --accent-fg: #0b1404;
-  --accent-soft: rgba(190, 242, 100, 0.16);
-}
-
-/* 5. Swiss Crimson (Editorial precision red) */
-[data-accent='crimson'] {
-  --accent: #d92d20;
-  --accent-rgb: 217, 45, 32;
-  --accent-fg: #ffffff;
-  --accent-soft: rgba(217, 45, 32, 0.1);
-}
-[data-theme='dark'][data-accent='crimson'] {
-  --accent: #fb564a;
-  --accent-rgb: 251, 86, 74;
-  --accent-fg: #160403;
-  --accent-soft: rgba(251, 86, 74, 0.16);
-}
-
-/* 6. Arctic Cyan (Clean technical cyan) */
-[data-accent='cyan'] {
-  --accent: #0284c7;
-  --accent-rgb: 2, 132, 199;
-  --accent-fg: #ffffff;
-  --accent-soft: rgba(2, 132, 199, 0.11);
-}
-[data-theme='dark'][data-accent='cyan'] {
-  --accent: #22d3ee;
-  --accent-rgb: 34, 211, 238;
-  --accent-fg: #031519;
-  --accent-soft: rgba(34, 211, 238, 0.15);
 }
 
 :root {

@@ -147,7 +147,7 @@ h3 {
 }
 
 .btn-primary {
-  background-color: var(--accent);
+  background-color: var(--accent-btn, var(--accent));
   color: var(--accent-fg);
   box-shadow: 0 10px 26px -6px rgba(var(--accent-rgb), 0.42);
 }
