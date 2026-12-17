@@ -3,6 +3,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { siteConfig } from '../data/siteConfig';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
 
 <BaseLayout
@@ -11,15 +13,173 @@ import { siteConfig } from '../data/siteConfig';
   canonicalPath="/404"
 >
   <Header />
-  <main id="main-content" class="section" style="min-height: 68vh; display: flex; align-items: center;">
-    <div class="container" style="text-align: center; max-width: 38rem;">
-      <p class="kicker" style="justify-content: center;">BŁĄD 404</p>
-      <h1 style="font-size: clamp(2.5rem, 6vw, 4.25rem); margin-bottom: 1rem;">Ta podstrona wypadła z orbity.</h1>
-      <p class="lead" style="margin: 0 auto 2rem;">
-        Adres mógł ulec zmianie albo wpisano go z literówką. Wróć na stronę główną, aby sprawdzić podgląd realizacji i pakiety.
+  <main id="main-content" class="notfound-stage">
+    <canvas id="nf-field" class="nf-canvas" aria-hidden="true"></canvas>
+    <div class="nf-vignette" aria-hidden="true"></div>
+
+    <div class="container nf-inner">
+      <p class="kicker" style="justify-content: center;">BŁĄD 404 • BRAK SYGNAŁU</p>
+      <div class="nf-code mono" aria-hidden="true">404</div>
+      <h1 class="nf-title">Ta podstrona wypadła z orbity.</h1>
+      <p class="lead nf-lead">
+        Adres mógł ulec zmianie albo wkradła się literówka. Wróć na stronę główną, żeby sprawdzić realizacje lub skonfigurować pakiet.
       </p>
-      <a href={import.meta.env.BASE_URL} class="btn btn-primary">Wróć na stronę główną →</a>
+      <div class="nf-actions">
+        <a href={base} class="btn btn-primary">
+          <span>Wróć na stronę główną</span>
+          <svg class="icon-shift" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 10h10m0 0l-4-4m4 4l-4 4" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </a>
+        <a href={`${base}#realizacje`} class="btn btn-ghost">Zobacz realizacje</a>
+        <a href={`${base}#kontakt`} class="btn btn-ghost">Kontakt</a>
+      </div>
     </div>
   </main>
   <Footer />
 </BaseLayout>
+
+<script is:inline>
+  (function () {
+    var canvas = document.getElementById('nf-field');
+    if (!canvas || !canvas.getContext || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var ctx = canvas.getContext('2d');
+    var w = 0, h = 0, dpr = Math.min(window.devicePixelRatio || 1, 2), pts = [], t = 0;
+    var ptr = { x: -9999, y: -9999, active: false };
+
+    function getPal() {
+      var cs = getComputedStyle(document.documentElement);
+      return {
+        base: cs.getPropertyValue('--particle-base').trim() || '235, 240, 250',
+        acc: cs.getPropertyValue('--accent-rgb').trim() || '59, 130, 246',
+      };
+    }
+    var pal = getPal();
+    new MutationObserver(function () { pal = getPal(); }).observe(document.documentElement, { attributes: true });
+
+    function resize() {
+      var r = canvas.parentElement.getBoundingClientRect();
+      w = r.width; h = r.height;
+      canvas.width = w * dpr; canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      pts = [];
+      var sp = 48;
+      var cols = Math.ceil(w / sp), rows = Math.ceil(h / sp);
+      for (var y = 0; y < rows; y++) {
+        for (var x = 0; x < cols; x++) {
+          var ox = x * sp + 24, oy = y * sp + 24;
+          pts.push({ ox: ox, oy: oy, x: ox, y: oy, vx: 0, vy: 0, a: 0 });
+        }
+      }
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    var stage = canvas.parentElement;
+    stage.addEventListener('pointermove', function (e) {
+      var r = canvas.getBoundingClientRect();
+      ptr.x = e.clientX - r.left; ptr.y = e.clientY - r.top; ptr.active = true;
+    });
+    stage.addEventListener('pointerleave', function () { ptr.active = false; });
+
+    function tick() {
+      t += 0.018;
+      ctx.clearRect(0, 0, w, h);
+      var rad = 220, r2 = rad * rad;
+      var fx = ptr.active ? ptr.x : w * 0.5 + Math.cos(t * 0.7) * (w * 0.25);
+      var fy = ptr.active ? ptr.y : h * 0.5 + Math.sin(t * 0.9) * (h * 0.22);
+      for (var i = 0; i < pts.length; i++) {
+        var p = pts[i];
+        var tx = p.ox + Math.sin(t + p.oy * 0.012) * 3;
+        var ty = p.oy + Math.cos(t + p.ox * 0.012) * 3;
+        var inf = 0;
+        var dx = p.x - fx, dy = p.y - fy, d2 = dx * dx + dy * dy;
+        if (d2 < r2 && d2 > 0.1) {
+          var d = Math.sqrt(d2);
+          inf = Math.pow(1 - d / rad, 1.8);
+          tx += (dx / d) * inf * 32;
+          ty += (dy / d) * inf * 32;
+        }
+        p.vx = (p.vx + (tx - p.x) * 0.12) * 0.78;
+        p.vy = (p.vy + (ty - p.y) * 0.12) * 0.78;
+        p.x += p.vx; p.y += p.vy;
+        var ta = inf > 0.02 ? Math.atan2(fy - p.y, fx - p.x) + Math.PI / 2 : Math.sin(t * 0.6 + p.ox * 0.005);
+        p.a += (ta - p.a) * 0.15;
+        var len = 5 + inf * 11, al = 0.18 + inf * 0.72;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.a);
+        ctx.beginPath();
+        ctx.moveTo(-len * 0.5, 0); ctx.lineTo(len * 0.5, 0);
+        ctx.strokeStyle = inf > 0.05 ? 'rgba(' + pal.acc + ',' + al.toFixed(2) + ')' : 'rgba(' + pal.base + ',' + al.toFixed(2) + ')';
+        ctx.lineWidth = 1.6 + inf * 1.1;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+        ctx.restore();
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  })();
+</script>
+
+<style>
+  .notfound-stage {
+    position: relative;
+    min-height: calc(100vh - 9.5rem);
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    padding-block: 4rem;
+  }
+
+  .nf-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .nf-vignette {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: radial-gradient(ellipse 68% 60% at 50% 50%, transparent 0%, var(--bg-canvas) 92%);
+  }
+
+  .nf-inner {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    max-width: 44rem;
+  }
+
+  .nf-code {
+    font-size: clamp(4.5rem, 12vw, 8.5rem);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.05em;
+    color: var(--accent);
+    margin-bottom: 0.75rem;
+    opacity: 0.92;
+  }
+
+  .nf-title {
+    font-size: clamp(1.9rem, 4vw, 3.1rem);
+    margin-bottom: 1rem;
+  }
+
+  .nf-lead {
+    margin: 0 auto 2.25rem;
+  }
+
+  .nf-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+</style>
