@@ -14,21 +14,29 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 
       <div class="quick-channels">
         <div class="channel-pill panel">
+          <span class="cp-sweep" aria-hidden="true"></span>
           <div class="cp-top">
             <span class="mono cp-lbl">TELEFON</span>
             <button type="button" class="copy-chip mono" data-copy-val={siteConfig.phoneDisplay} title="Skopiuj numer">
-              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>
-              <span>Kopiuj</span>
+              <span class="cc-icon-wrap" aria-hidden="true">
+                <svg class="cc-ic-copy" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>
+                <svg class="cc-ic-check" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7" /></svg>
+              </span>
+              <span class="cc-label">Kopiuj</span>
             </button>
           </div>
           <a href={`tel:${siteConfig.phoneHref}`}><strong>{siteConfig.phoneDisplay}</strong></a>
         </div>
         <div class="channel-pill panel">
+          <span class="cp-sweep" aria-hidden="true"></span>
           <div class="cp-top">
             <span class="mono cp-lbl">E-MAIL</span>
             <button type="button" class="copy-chip mono" data-copy-val={siteConfig.email} title="Skopiuj e-mail">
-              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>
-              <span>Kopiuj</span>
+              <span class="cc-icon-wrap" aria-hidden="true">
+                <svg class="cc-ic-copy" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>
+                <svg class="cc-ic-check" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7" /></svg>
+              </span>
+              <span class="cc-label">Kopiuj</span>
             </button>
           </div>
           <a href={`mailto:${siteConfig.email}`}><strong>{siteConfig.email}</strong></a>
@@ -152,7 +160,13 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
       </div>
     </div>
   </div>
-  <div class="copy-toast mono" id="copy-toast" role="status" aria-live="polite"></div>
+  <div class="copy-toast mono" id="copy-toast" role="status" aria-live="polite">
+    <span class="ct-badge" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7" /></svg>
+    </span>
+    <span id="copy-toast-text">Skopiowano do schowka</span>
+    <span class="ct-bar" id="copy-toast-bar" aria-hidden="true"></span>
+  </div>
 </section>
 
 <script is:inline>
@@ -168,22 +182,79 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
     var planBadge = document.getElementById('ss-plan-badge');
     var replayBtn = document.getElementById('ss-replay-btn');
     var toast = document.getElementById('copy-toast');
+    var toastText = document.getElementById('copy-toast-text');
+    var toastBar = document.getElementById('copy-toast-bar');
     var toastTimer = null;
     var isAnimating = false;
 
-    // One-click copy phone/email toast
+    function spawnDashBurst(cardEl, originBtn) {
+      if (!cardEl || !originBtn || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var cardRect = cardEl.getBoundingClientRect();
+      var btnRect = originBtn.getBoundingClientRect();
+      var ox = btnRect.left - cardRect.left + btnRect.width * 0.5;
+      var oy = btnRect.top - cardRect.top + btnRect.height * 0.5;
+
+      var count = 10;
+      for (var i = 0; i < count; i++) {
+        var ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+        var dist = 34 + Math.random() * 44;
+        var tx = Math.cos(ang) * dist;
+        var ty = Math.sin(ang) * dist;
+        var deg = (ang * 180) / Math.PI;
+        var spark = document.createElement('span');
+        spark.className = 'copy-dash-spark';
+        spark.style.left = ox + 'px';
+        spark.style.top = oy + 'px';
+        spark.style.setProperty('--tx', tx.toFixed(1) + 'px');
+        spark.style.setProperty('--ty', ty.toFixed(1) + 'px');
+        spark.style.setProperty('--rot', deg.toFixed(1) + 'deg');
+        cardEl.appendChild(spark);
+        (function (el) {
+          setTimeout(function () { el.remove(); }, 620);
+        })(spark);
+      }
+    }
+
+    // One-click copy phone/email with Hero magnetic dash burst + card sweep + morphing checkmark
     document.querySelectorAll('[data-copy-val]').forEach(function (btn) {
+      var resetTimer = null;
       btn.addEventListener('click', function () {
         var val = btn.getAttribute('data-copy-val');
         if (!val) return;
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(val).catch(function () {});
         }
-        if (toast) {
-          toast.textContent = 'Skopiowano: ' + val;
+
+        var card = btn.closest('.channel-pill');
+        var lbl = btn.querySelector('.cc-label');
+        spawnDashBurst(card, btn);
+
+        if (card) {
+          card.classList.remove('is-copied');
+          void card.offsetWidth;
+          card.classList.add('is-copied');
+        }
+
+        btn.classList.add('is-copied');
+        if (lbl) lbl.textContent = 'Skopiowano';
+        clearTimeout(resetTimer);
+        resetTimer = setTimeout(function () {
+          btn.classList.remove('is-copied');
+          if (card) card.classList.remove('is-copied');
+          if (lbl) lbl.textContent = 'Kopiuj';
+        }, 1850);
+
+        if (toast && toastText) {
+          toastText.textContent = 'Skopiowano • ' + val;
+          toast.classList.remove('is-open');
+          if (toastBar) {
+            toastBar.style.animation = 'none';
+            void toastBar.offsetWidth;
+            toastBar.style.animation = '';
+          }
           toast.classList.add('is-open');
           clearTimeout(toastTimer);
-          toastTimer = setTimeout(function () { toast.classList.remove('is-open'); }, 2200);
+          toastTimer = setTimeout(function () { toast.classList.remove('is-open'); }, 2300);
         }
       });
     });
@@ -385,17 +456,77 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
   }
 
   .channel-pill {
+    position: relative;
+    overflow: hidden;
     padding: 1.05rem 1.25rem;
     border-radius: var(--radius-md);
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
-    transition: transform 0.25s var(--ease-spring), border-color 0.2s ease;
+    transition: transform 0.25s var(--ease-spring), border-color 0.25s ease, box-shadow 0.25s ease;
   }
 
   .channel-pill:hover {
     transform: translate3d(0, -2px, 0);
     border-color: var(--accent);
+  }
+
+  .channel-pill.is-copied {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.35), var(--shadow-card);
+  }
+
+  .cp-sweep {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(108deg, transparent 22%, rgba(var(--accent-rgb), 0.22) 50%, transparent 78%);
+    transform: translate3d(-120%, 0, 0);
+    opacity: 0;
+    z-index: 0;
+  }
+
+  .channel-pill.is-copied .cp-sweep {
+    animation: cardSweep 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  @keyframes cardSweep {
+    0% { transform: translate3d(-110%, 0, 0); opacity: 1; }
+    100% { transform: translate3d(120%, 0, 0); opacity: 0; }
+  }
+
+  :global(.copy-dash-spark) {
+    position: absolute;
+    width: 11px;
+    height: 2.5px;
+    margin-left: -5.5px;
+    margin-top: -1.25px;
+    border-radius: 99px;
+    background-color: var(--accent);
+    pointer-events: none;
+    z-index: 3;
+    animation: dashBurst 0.58s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  @keyframes dashBurst {
+    0% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) rotate(var(--rot)) scaleX(0.5);
+    }
+    40% {
+      opacity: 1;
+      transform: translate3d(calc(var(--tx) * 0.72), calc(var(--ty) * 0.72), 0) rotate(var(--rot)) scaleX(1.15);
+    }
+    100% {
+      opacity: 0;
+      transform: translate3d(var(--tx), var(--ty), 0) rotate(var(--rot)) scaleX(0.35);
+    }
+  }
+
+  .cp-top,
+  .channel-pill a {
+    position: relative;
+    z-index: 1;
   }
 
   .cp-top {
@@ -408,16 +539,16 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
   .copy-chip {
     display: inline-flex;
     align-items: center;
-    gap: 0.3rem;
-    padding: 0.18rem 0.5rem;
+    gap: 0.32rem;
+    padding: 0.22rem 0.58rem;
     border-radius: var(--radius-pill);
     border: 1px solid var(--border-hairline);
     background-color: var(--bg-subtle);
-    font-size: 0.65rem;
+    font-size: 0.66rem;
     font-weight: 600;
     color: var(--text-secondary);
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: all 0.22s var(--ease-spring);
   }
 
   .copy-chip:hover {
@@ -426,27 +557,114 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
     border-color: var(--accent);
   }
 
+  .copy-chip.is-copied {
+    color: var(--accent-fg);
+    background-color: var(--accent);
+    border-color: var(--accent);
+    transform: scale(1.04);
+  }
+
+  .cc-icon-wrap {
+    position: relative;
+    width: 13px;
+    height: 13px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .cc-ic-copy,
+  .cc-ic-check {
+    position: absolute;
+    transition: opacity 0.2s ease, transform 0.28s var(--ease-spring);
+  }
+
+  .cc-ic-check {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+
+  .cc-ic-check path {
+    stroke-dasharray: 24;
+    stroke-dashoffset: 24;
+  }
+
+  .copy-chip.is-copied .cc-ic-copy {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+
+  .copy-chip.is-copied .cc-ic-check {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .copy-chip.is-copied .cc-ic-check path {
+    animation: checkDraw 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  @keyframes checkDraw {
+    to { stroke-dashoffset: 0; }
+  }
+
   .copy-toast {
     position: fixed;
     left: 50%;
     bottom: 1.5rem;
-    transform: translate3d(-50%, 24px, 0);
+    transform: translate3d(-50%, 24px, 0) scale(0.95);
     opacity: 0;
     pointer-events: none;
     z-index: 220;
-    padding: 0.65rem 1.15rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.68rem 1.15rem 0.78rem 0.85rem;
     border-radius: var(--radius-pill);
-    background-color: var(--bg-inverted);
-    color: var(--text-inverted);
+    background-color: var(--bg-elevated);
+    color: var(--text-primary);
+    border: 1px solid var(--border-strong);
     font-size: 0.78rem;
     font-weight: 600;
-    box-shadow: var(--shadow-float);
-    transition: opacity 0.28s ease, transform 0.32s var(--ease-spring);
+    box-shadow: var(--specular-edge), var(--shadow-float);
+    overflow: hidden;
+    transition: opacity 0.25s ease, transform 0.35s var(--ease-spring);
   }
 
   .copy-toast.is-open {
     opacity: 1;
-    transform: translate3d(-50%, 0, 0);
+    transform: translate3d(-50%, 0, 0) scale(1);
+  }
+
+  .ct-badge {
+    width: 1.35rem;
+    height: 1.35rem;
+    border-radius: 50%;
+    background-color: var(--accent);
+    color: var(--accent-fg);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .ct-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2.5px;
+    background-color: var(--accent);
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+  }
+
+  .copy-toast.is-open .ct-bar {
+    animation: toastDrain 2.3s linear forwards;
+  }
+
+  @keyframes toastDrain {
+    from { transform: scaleX(1); }
+    to { transform: scaleX(0); }
   }
 
   .cp-lbl {
