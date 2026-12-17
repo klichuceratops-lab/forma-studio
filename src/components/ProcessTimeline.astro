@@ -63,6 +63,12 @@ import { siteConfig } from '../data/siteConfig';
           ))
         }
       </div>
+
+      <div class="tl-nav-bar">
+        <button type="button" class="tl-step-btn mono" id="tl-prev-btn" disabled>← Poprzedni etap</button>
+        <span class="mono tl-counter" id="tl-counter">01 / 04</span>
+        <button type="button" class="tl-step-btn mono" id="tl-next-btn">Następny etap →</button>
+      </div>
     </div>
   </div>
 </section>
@@ -73,6 +79,9 @@ import { siteConfig } from '../data/siteConfig';
     var panels = document.querySelectorAll('[data-tl-panel]');
     var fill = document.getElementById('tl-rail-fill');
     var railWrap = document.querySelector('.tl-rail-wrap');
+    var prevBtn = document.getElementById('tl-prev-btn');
+    var nextBtn = document.getElementById('tl-next-btn');
+    var counter = document.getElementById('tl-counter');
     var activeIdx = 0;
 
     function updateRail(idx) {
@@ -88,15 +97,19 @@ import { siteConfig } from '../data/siteConfig';
     }
 
     function setStep(idx) {
-      activeIdx = idx;
+      var clamped = Math.max(0, Math.min(nodes.length - 1, idx));
+      activeIdx = clamped;
       nodes.forEach(function (n, i) {
-        n.classList.toggle('is-active', i === idx);
-        n.classList.toggle('is-done', i < idx);
-        n.setAttribute('aria-selected', String(i === idx));
+        n.classList.toggle('is-active', i === clamped);
+        n.classList.toggle('is-done', i < clamped);
+        n.setAttribute('aria-selected', String(i === clamped));
       });
-      updateRail(idx);
+      updateRail(clamped);
+      if (prevBtn) prevBtn.disabled = clamped === 0;
+      if (nextBtn) nextBtn.disabled = clamped === nodes.length - 1;
+      if (counter) counter.textContent = '0' + (clamped + 1) + ' / 0' + nodes.length;
       panels.forEach(function (p, i) {
-        if (i === idx) {
+        if (i === clamped) {
           p.hidden = false;
           requestAnimationFrame(function () { p.classList.add('is-shown'); });
         } else {
@@ -111,6 +124,9 @@ import { siteConfig } from '../data/siteConfig';
         setStep(Number(n.getAttribute('data-tl-step')));
       });
     });
+
+    if (prevBtn) prevBtn.addEventListener('click', function () { setStep(activeIdx - 1); });
+    if (nextBtn) nextBtn.addEventListener('click', function () { setStep(activeIdx + 1); });
 
     window.addEventListener('resize', function () { updateRail(activeIdx); });
     requestAnimationFrame(function () { updateRail(0); });
@@ -295,6 +311,44 @@ import { siteConfig } from '../data/siteConfig';
 
   .td-deliverable b {
     color: var(--accent);
+  }
+
+  .tl-nav-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--border-hairline);
+  }
+
+  .tl-step-btn {
+    padding: 0.48rem 0.92rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-strong);
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-size: 0.74rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .tl-step-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .tl-step-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  .tl-counter {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    letter-spacing: 0.08em;
   }
 
   @media (min-width: 860px) {

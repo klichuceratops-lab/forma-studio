@@ -1,0 +1,339 @@
+---
+const industries = [
+  {
+    id: 'remonty',
+    label: 'Remonty & Wykończenia',
+    headline: 'Pokaż jakość wykonania, zanim klient zapyta o cenę za metr.',
+    summary: 'Zamiast wrzucać luźne zdjęcia na Facebooka, dostajesz uporządkowaną prezentację realizacji pod klucz, szybki formularz metrażu i widoczność w Mapach Google w Twoich miastach.',
+    items: [
+      { tag: 'STRONA WWW', text: 'Przejrzysta galeria realizacji z opisem zakresu prac i dzielnicy.' },
+      { tag: 'ZAPYTANIA', text: 'Formularz zbierający metraż, lokalizację i planowany termin startu.' },
+      { tag: 'GOOGLE & SOCIAL', text: 'Wizytówka w Mapach na frazy remontowe + krótkie rolki z odbiorów.' },
+    ],
+    recommended: 'Pełny Wizerunek (430 zł/mies.)',
+    recommendedShort: 'PRO • 430 zł/mies.',
+  },
+  {
+    id: 'stolarstwo',
+    label: 'Stolarstwo & Meble',
+    headline: 'Rzemiosło na wymiar zasługuje na oprawę, która uzasadnia cenę.',
+    summary: 'Klient zamawiający kuchnię albo stół za kilkanaście tysięcy złotych ocenia Cię najpierw po stronie i adresie e-mail. Budujemy wizerunek pracowni klasy premium.',
+    items: [
+      { tag: 'KATALOG', text: 'Czysta ekspozycja detali drewna, stali i okuć bez przeładowania.' },
+      { tag: 'WYCENY', text: 'Poczta @twojapracownia.pl — wyceny i wizualizacje trafiają prosto do skrzynki.' },
+      { tag: 'AKTUALIZACJE', text: 'Podsyłasz zdjęcia świeżego montażu z telefonu, a ja wrzucam je w 48h.' },
+    ],
+    recommended: 'Wizerunek + Social (500 zł/mies.)',
+    recommendedShort: 'FULL • 500 zł/mies.',
+  },
+  {
+    id: 'instalacje',
+    label: 'Elektryka, HVAC & OZE',
+    headline: 'Konkret techniczny i jeden przycisk do telefonu na budowie.',
+    summary: 'Klienci szukający elektryka, pompy ciepła czy klimatyzacji najczęściej wpisują hasło w telefonie. Strona ładuje się ułamku sekundy i prowadzi prosto do rozmowy.',
+    items: [
+      { tag: 'MOBILNOŚĆ', text: 'Błyskawiczny dostęp do uprawnień SEP, zakresu usług i klikalnego numeru.' },
+      { tag: 'ZAUFANIE', text: 'Przejrzyste sekcje pod odbiory budynków, pomiary i serwis.' },
+      { tag: 'MAPY GOOGLE', text: 'Lokalne SEO pod Tarnowskie Góry, Gliwice, Zabrze i okoliczne gminy.' },
+    ],
+    recommended: 'Pełny Wizerunek (430 zł/mies.)',
+    recommendedShort: 'PRO • 430 zł/mies.',
+  },
+  {
+    id: 'ogrody',
+    label: 'Ogrody & Brukarstwo',
+    headline: 'Sezonowe zlecenia rezerwowane jeszcze przed wiosną.',
+    summary: 'Pokazujemy skalę i estetykę Twoich prac na zewnątrz — kostkę, tarasy, systemy nawadniania i pielęgnację zieleni — z prostym zbieraniem zapytań na kolejne miesiące.',
+    items: [
+      { tag: 'EFEKT WIZUALNY', text: 'Duże, zoptymalizowane zdjęcia realizacji z szybką zmianą oferty sezonowej.' },
+      { tag: 'ROLKI WIDEO', text: '15-sekundowe ujęcia z telefonu zamieniam w dynamiczne rolki z realizacji.' },
+      { tag: 'LOKALNY ZASIĘG', text: 'Widoczność dla właścicieli nowych domów szukających ekip w powiecie.' },
+    ],
+    recommended: 'Wizerunek + Social (500 zł/mies.)',
+    recommendedShort: 'FULL • 500 zł/mies.',
+  },
+  {
+    id: 'gabinety',
+    label: 'Gabinety & Usługi',
+    headline: 'Spokojna, uporządkowana wizytówka, która buduje zaufanie od wejścia.',
+    summary: 'Dla gabinetów fizjoterapii, stomatologii, beauty, warsztatów detailingowych i lokalnych specjalistów. Jasny cennik, dojazd i szybka rezerwacja lub kontakt.',
+    items: [
+      { tag: 'CENNIK & OFERTA', text: 'Czytelny podział zabiegów lub usług z możliwością szybkiej aktualizacji cen.' },
+      { tag: 'REZERWACJE', text: 'Płynne wpięcie linku do Booksy / kalendarza albo bezpośredni formularz.' },
+      { tag: 'OPINIE GOOGLE', text: 'Spójna Wizytówka Google z godzinami otwarcia i łatwym dojazdem.' },
+    ],
+    recommended: 'Strona + Opieka (250 zł/mies.)',
+    recommendedShort: 'START • 250 zł/mies.',
+  },
+  {
+    id: 'nieruchomosci',
+    label: 'Nieruchomości & Flipperzy',
+    headline: 'Wiarygodność inwestora przy zakupie i sprzedaży mieszkań.',
+    summary: 'Właściciele sprzedający mieszkanie oraz inwestorzy sprawdzają Cię w Google w 10 sekund. Profesjonalna strona i firmowa domena od razu stawiają Cię półkę wyżej.',
+    items: [
+      { tag: 'PORTFOLIO', text: 'Szybkie dodawanie zrealizowanych inwestycji i aktualnych ofert.' },
+      { tag: 'SKUPIENIE NA LEADACH', text: 'Prosty formularz wyceny nieruchomości bez zbędnych pól.' },
+      { tag: 'FIRMA W SIECI', text: 'Domena, skrzynki @twojamarka.pl oraz bezpieczny dysk na dokumenty.' },
+    ],
+    recommended: 'Pełny Wizerunek (430 zł/mies.)',
+    recommendedShort: 'PRO • 430 zł/mies.',
+  },
+];
+---
+
+<section class="section ind-section" id="branze">
+  <div class="container">
+    <div class="ind-head reveal">
+      <div>
+        <p class="kicker">DOPASOWANIE DO BRANŻY</p>
+        <h2>Kliknij swoją branżę — zobacz gotowy plan wdrożenia.</h2>
+      </div>
+      <p class="lead ind-lead">
+        Każdy biznes lokalny sprzedaje inaczej. Zamiast jednego szablonu dla wszystkich, dobieram układ strony i narzędzia pod to, jak szukają Cię klienci.
+      </p>
+    </div>
+
+    <div class="ind-pills reveal" role="tablist" aria-label="Wybierz swoją branżę">
+      {
+        industries.map((ind, idx) => (
+          <button
+            type="button"
+            role="tab"
+            class:list={['ind-pill', idx === 0 && 'is-active']}
+            aria-selected={idx === 0 ? 'true' : 'false'}
+            data-ind-tab={idx}
+          >
+            {ind.label}
+          </button>
+        ))
+      }
+    </div>
+
+    <div class="ind-stage panel reveal">
+      {
+        industries.map((ind, idx) => (
+          <div class:list={['ind-panel', idx === 0 && 'is-shown']} data-ind-panel={idx} hidden={idx !== 0}>
+            <div class="ip-left">
+              <span class="mono ip-kicker">PLAN DLA: {ind.label.toUpperCase()}</span>
+              <h3>{ind.headline}</h3>
+              <p class="ip-sum">{ind.summary}</p>
+              <div class="ip-footer">
+                <div class="ip-rec">
+                  <span class="mono">NAJCZĘŚCIEJ WYBIERANY PAKIET</span>
+                  <strong class="mono">{ind.recommendedShort}</strong>
+                </div>
+                <a href="#kontakt" class="btn btn-primary" data-pick-plan={ind.recommended}>
+                  <span>Chcę taki układ</span>
+                  <svg class="icon-shift" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M5 10h10m0 0l-4-4m4 4l-4 4" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </a>
+              </div>
+            </div>
+
+            <div class="ip-right">
+              {ind.items.map((item, iIdx) => (
+                <div class="ip-card">
+                  <div class="ipc-top">
+                    <span class="mono ipc-num">0{iIdx + 1}</span>
+                    <span class="mono ipc-tag">{item.tag}</span>
+                  </div>
+                  <p>{item.text}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  (function () {
+    var tabs = document.querySelectorAll('[data-ind-tab]');
+    var panels = document.querySelectorAll('[data-ind-panel]');
+    tabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        var idx = Number(tab.getAttribute('data-ind-tab'));
+        tabs.forEach(function (t, i) {
+          var active = i === idx;
+          t.classList.toggle('is-active', active);
+          t.setAttribute('aria-selected', String(active));
+        });
+        panels.forEach(function (p, i) {
+          if (i === idx) {
+            p.hidden = false;
+            requestAnimationFrame(function () { p.classList.add('is-shown'); });
+          } else {
+            p.classList.remove('is-shown');
+            p.hidden = true;
+          }
+        });
+      });
+    });
+  })();
+</script>
+
+<style>
+  .ind-section {
+    border-top: 1px solid var(--border-hairline);
+  }
+
+  .ind-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-bottom: 1.85rem;
+  }
+
+  .ind-lead { max-width: 44ch; }
+
+  .ind-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-bottom: 1.4rem;
+  }
+
+  .ind-pill {
+    padding: 0.58rem 1.05rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-strong);
+    background-color: var(--bg-surface);
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.22s var(--ease-spring);
+  }
+
+  .ind-pill:hover {
+    color: var(--text-primary);
+    border-color: var(--accent);
+    transform: translate3d(0, -1px, 0);
+  }
+
+  .ind-pill.is-active {
+    background-color: var(--accent);
+    color: var(--accent-fg);
+    border-color: var(--accent);
+    box-shadow: 0 8px 22px -6px rgba(var(--accent-rgb), 0.45);
+  }
+
+  .ind-stage {
+    padding: clamp(1.4rem, 3.2vw, 2.35rem);
+  }
+
+  .ind-panel {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+    align-items: center;
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+    transition: opacity 0.32s var(--ease-spring), transform 0.32s var(--ease-spring);
+  }
+
+  .ind-panel.is-shown {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+
+  .ip-kicker {
+    display: block;
+    font-size: 0.69rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    color: var(--accent);
+    margin-bottom: 0.55rem;
+  }
+
+  .ip-left h3 {
+    font-size: clamp(1.35rem, 2.1vw, 1.85rem);
+    margin-bottom: 0.75rem;
+  }
+
+  .ip-sum {
+    font-size: 0.92rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin-bottom: 1.6rem;
+  }
+
+  .ip-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border-hairline);
+  }
+
+  .ip-rec span {
+    display: block;
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    margin-bottom: 0.15rem;
+  }
+
+  .ip-rec strong {
+    font-size: 0.92rem;
+    color: var(--text-primary);
+  }
+
+  .ip-right {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .ip-card {
+    padding: 1.05rem 1.2rem;
+    border-radius: var(--radius-md);
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border-hairline);
+    transition: border-color 0.2s ease, transform 0.22s var(--ease-spring);
+  }
+
+  .ip-card:hover {
+    border-color: rgba(var(--accent-rgb), 0.45);
+    transform: translate3d(3px, 0, 0);
+  }
+
+  .ipc-top {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .ipc-num {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .ipc-tag {
+    font-size: 0.66rem;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+  }
+
+  .ip-card p {
+    font-size: 0.87rem;
+    color: var(--text-primary);
+    line-height: 1.5;
+  }
+
+  @media (min-width: 960px) {
+    .ind-panel {
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 2.25rem;
+    }
+  }
+</style>
