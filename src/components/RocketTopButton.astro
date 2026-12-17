@@ -10,12 +10,10 @@
 >
   <span class="rocket-ring" aria-hidden="true"></span>
   <span class="rocket-wrap" aria-hidden="true">
-    <!-- Crisp Vector Rocket SVG -->
     <svg class="rocket-svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
       <path d="M12 2.5c2.9 2.4 4.5 5.8 4.5 9.6v2.1l2.2 2.2c.3.3.2.8-.2.9l-2.8.8-1.4-1.4H9.7l-1.4 1.4-2.8-.8c-.4-.1-.5-.6-.2-.9l2.2-2.2v-2.1C7.5 8.3 9.1 4.9 12 2.5z" />
       <circle cx="12" cy="10.2" r="1.6" />
     </svg>
-    <!-- Exhaust Flame (ignites on launch) -->
     <svg class="rocket-flame" viewBox="0 0 16 18" width="12" height="14" fill="none">
       <path d="M8 1C10.5 4.8 13 8.2 12 12.2C11.4 14.7 9.9 16.3 8 17.5C6.1 16.3 4.6 14.7 4 12.2C3 8.2 5.5 4.8 8 1Z" fill="url(#flameGrad)" />
       <defs>
@@ -55,26 +53,51 @@
       mainEl.style.transform = 'translate3d(' + dx.toFixed(2) + 'px,' + dy.toFixed(2) + 'px,0)';
     }
 
-    function smoothRocketScrollToTop(duration) {
+    function resetButtonSilently() {
+      // Disable transitions for 1 frame so the hidden button never flashes back into view
+      btn.style.transition = 'none';
+      btn.classList.remove('is-igniting', 'is-launching', 'is-visible');
+      btn.style.transform = '';
+      btn.style.opacity = '';
+      btn.style.pointerEvents = '';
+      void btn.offsetWidth;
+      btn.style.transition = '';
+      launching = false;
+      syncVisibility();
+    }
+
+    function runSyncedLiftoff(duration) {
       var startY = window.scrollY;
       var startTime = performance.now();
+      btn.style.transition = 'none';
+      btn.style.pointerEvents = 'none';
 
       function step(now) {
-        var elapsed = now - startTime;
-        var t = Math.min(1, elapsed / duration);
-        var ease = t < 0.5
-          ? 4 * t * t * t
-          : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        var t = Math.min(1, (now - startTime) / duration);
+        // Shared smooth liftoff curve (accelerates cleanly from frame 0, lands softly)
+        var ease = t < 0.45
+          ? 2.47 * t * t * t
+          : 1 - Math.pow(1 - t, 3) * 1.65;
+        ease = Math.max(0, Math.min(1, ease));
+
+        // 1. Scroll page in exact lockstep with rocket flight
         window.scrollTo(0, Math.round(startY * (1 - ease)));
 
-        // Subtle liftoff turbulence peaking early and smoothly damping to 0 on landing
-        var rumble = t < 0.82 ? Math.sin(t * Math.PI) * 2.4 : 0;
+        // 2. Move rocket upwards synced to the exact same ease curve
+        var liftY = -280 * ease;
+        var fadeOpacity = t < 0.58 ? 1 : Math.max(0, 1 - (t - 0.58) / 0.32);
+        btn.style.transform = 'translate3d(0,' + liftY.toFixed(1) + 'px,0) scale(' + (1 + ease * 0.06).toFixed(3) + ')';
+        btn.style.opacity = fadeOpacity.toFixed(3);
+
+        // 3. Subtle decaying screen rumble
+        var rumble = t < 0.8 ? Math.sin(t * Math.PI) * 2.4 : 0;
         applyScreenShake(rumble);
 
         if (t < 1) {
           requestAnimationFrame(step);
         } else {
           applyScreenShake(0);
+          resetButtonSilently();
         }
       }
       requestAnimationFrame(step);
@@ -88,32 +111,22 @@
       }
       launching = true;
 
-      // Phase 1: Engine ignition rumble on button + subtle screen tremor
+      // Phase 1: Brief engine ignition rumble (button + subtle screen tremor)
       btn.classList.add('is-igniting');
       var igniteStart = performance.now();
       var igniteRaf = null;
       function igniteShake(now) {
-        if (now - igniteStart < 240) {
+        if (now - igniteStart < 210) {
           applyScreenShake(1.6);
           igniteRaf = requestAnimationFrame(igniteShake);
+        } else {
+          btn.classList.remove('is-igniting');
+          btn.classList.add('is-launching');
+          // Phase 2: Exact same frame liftoff for both rocket & scroll
+          runSyncedLiftoff(780);
         }
       }
       igniteRaf = requestAnimationFrame(igniteShake);
-
-      setTimeout(function () {
-        if (igniteRaf) cancelAnimationFrame(igniteRaf);
-        // Phase 2: Liftoff! Rocket shoots up while page accelerates with decaying rumble
-        btn.classList.remove('is-igniting');
-        btn.classList.add('is-launching');
-        smoothRocketScrollToTop(780);
-
-        setTimeout(function () {
-          applyScreenShake(0);
-          btn.classList.remove('is-launching', 'is-visible');
-          launching = false;
-          syncVisibility();
-        }, 840);
-      }, 240);
     });
   })();
 </script>
@@ -178,7 +191,6 @@
   .rocket-svg {
     position: relative;
     z-index: 2;
-    transition: transform 0.25s var(--ease-spring);
   }
 
   .rocket-flame {
@@ -196,29 +208,23 @@
   .rocket-top-btn.is-igniting {
     border-color: var(--accent);
     color: var(--accent);
-    animation: rocketRumble 0.24s linear infinite;
+    animation: rocketRumble 0.21s linear infinite;
   }
 
   .rocket-top-btn.is-igniting .rocket-ring {
-    animation: igniteShock 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    animation: igniteShock 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
 
-  .rocket-top-btn.is-igniting .rocket-flame {
+  .rocket-top-btn.is-igniting .rocket-flame,
+  .rocket-top-btn.is-launching .rocket-flame {
     opacity: 1;
-    animation: flameFlicker 0.08s ease-in-out infinite alternate;
+    animation: flameFlicker 0.07s ease-in-out infinite alternate;
   }
 
-  /* Phase 2: Liftoff */
+  /* Phase 2: Rocket flame stays lit while JS drives synced liftoff + scroll */
   .rocket-top-btn.is-launching {
     border-color: var(--accent);
     color: var(--accent);
-    animation: rocketLiftoff 0.78s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-  }
-
-  .rocket-top-btn.is-launching .rocket-flame {
-    opacity: 1;
-    transform: translateX(-50%) scale(1.25);
-    animation: flameFlicker 0.07s ease-in-out infinite alternate;
   }
 
   @keyframes rocketRumble {
@@ -237,14 +243,7 @@
 
   @keyframes flameFlicker {
     from { transform: translateX(-50%) scale(0.95, 0.85); }
-    to   { transform: translateX(-50%) scale(1.15, 1.3); }
-  }
-
-  @keyframes rocketLiftoff {
-    0%   { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
-    18%  { transform: translate3d(0, 5px, 0) scale(0.96); opacity: 1; }
-    65%  { transform: translate3d(0, -140px, 0) scale(1.06); opacity: 0.9; }
-    100% { transform: translate3d(0, -260px, 0) scale(0.85); opacity: 0; }
+    to   { transform: translateX(-50%) scale(1.18, 1.35); }
   }
 
   @media (max-width: 640px) {
