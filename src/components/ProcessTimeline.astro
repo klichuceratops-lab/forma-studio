@@ -72,15 +72,29 @@ import { siteConfig } from '../data/siteConfig';
     var nodes = document.querySelectorAll('[data-tl-step]');
     var panels = document.querySelectorAll('[data-tl-panel]');
     var fill = document.getElementById('tl-rail-fill');
-    var stops = ['12.5%', '37.5%', '62.5%', '100%'];
+    var railWrap = document.querySelector('.tl-rail-wrap');
+    var activeIdx = 0;
+
+    function updateRail(idx) {
+      if (!fill || !railWrap || !nodes[idx]) return;
+      var dot = nodes[idx].querySelector('.node-dot');
+      if (!dot) return;
+      var wrapRect = railWrap.getBoundingClientRect();
+      var dotRect = dot.getBoundingClientRect();
+      var targetWidth = idx === nodes.length - 1
+        ? wrapRect.width
+        : Math.max(0, dotRect.left - wrapRect.left + dotRect.width / 2);
+      fill.style.width = targetWidth + 'px';
+    }
 
     function setStep(idx) {
+      activeIdx = idx;
       nodes.forEach(function (n, i) {
         n.classList.toggle('is-active', i === idx);
         n.classList.toggle('is-done', i < idx);
         n.setAttribute('aria-selected', String(i === idx));
       });
-      if (fill) fill.style.width = stops[idx] || '100%';
+      updateRail(idx);
       panels.forEach(function (p, i) {
         if (i === idx) {
           p.hidden = false;
@@ -97,6 +111,9 @@ import { siteConfig } from '../data/siteConfig';
         setStep(Number(n.getAttribute('data-tl-step')));
       });
     });
+
+    window.addEventListener('resize', function () { updateRail(activeIdx); });
+    requestAnimationFrame(function () { updateRail(0); });
   })();
 </script>
 
@@ -130,17 +147,20 @@ import { siteConfig } from '../data/siteConfig';
   .tl-rail-bg {
     display: none;
     position: absolute;
-    top: 0.55rem;
+    top: 0.4375rem;
     left: 0;
     right: 0;
     height: 2px;
+    transform: translateY(-50%);
     background-color: var(--border-strong);
     border-radius: 2px;
     overflow: hidden;
+    z-index: 1;
   }
 
   .tl-rail-fill {
     height: 100%;
+    width: 0;
     background-color: var(--accent);
     box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.8);
     transition: width 0.45s var(--ease-spring);
@@ -148,6 +168,7 @@ import { siteConfig } from '../data/siteConfig';
 
   .tl-nodes {
     position: relative;
+    z-index: 2;
     display: grid;
     grid-template-columns: 1fr;
     gap: 0.75rem;
@@ -172,12 +193,14 @@ import { siteConfig } from '../data/siteConfig';
   }
 
   .node-dot {
-    width: 0.75rem;
-    height: 0.75rem;
+    position: relative;
+    z-index: 2;
+    width: 0.875rem;
+    height: 0.875rem;
     border-radius: 50%;
     background-color: var(--bg-surface);
     border: 2px solid var(--border-strong);
-    margin-bottom: 0.35rem;
+    margin-bottom: 0.5rem;
     transition: all 0.3s var(--ease-spring);
   }
 
