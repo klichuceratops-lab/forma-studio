@@ -17,7 +17,10 @@
         <button type="button" class="eco-tab is-active" role="tab" aria-selected="true" data-eco="0" id="eco-tab-0">
           <div class="et-head">
             <span class="mono et-num">01</span>
-            <strong>Strona WWW & Stałe utrzymanie</strong>
+            <strong>
+              <span class="only-desktop">Strona WWW & Stałe utrzymanie</span>
+              <span class="only-mobile">Strona WWW</span>
+            </strong>
           </div>
           <p>Autorski projekt bez gotowych szablonów, domena .pl, serwer oraz bieżące aktualizacje treści i zdjęć w cenie.</p>
           <span class="et-progress"><span class="et-bar"></span></span>
@@ -26,7 +29,10 @@
         <button type="button" class="eco-tab" role="tab" aria-selected="false" data-eco="1" id="eco-tab-1">
           <div class="et-head">
             <span class="mono et-num">02</span>
-            <strong>Poczta & Chmura Google Workspace</strong>
+            <strong>
+              <span class="only-desktop">Poczta & Chmura Google Workspace</span>
+              <span class="only-mobile">Poczta & Dysk</span>
+            </strong>
           </div>
           <p>Adresy we własnej domenie (np. biuro@twojafirma.pl), pełna ochrona antyspamowa i wspólny dysk na materiały.</p>
           <span class="et-progress"><span class="et-bar"></span></span>
@@ -35,7 +41,10 @@
         <button type="button" class="eco-tab" role="tab" aria-selected="false" data-eco="2" id="eco-tab-2">
           <div class="et-head">
             <span class="mono et-num">03</span>
-            <strong>Widoczność lokalna w Google</strong>
+            <strong>
+              <span class="only-desktop">Widoczność lokalna w Google</span>
+              <span class="only-mobile">Mapy Google</span>
+            </strong>
           </div>
           <p>Dopracowana Wizytówka Google Maps i lokalna architektura SEO, dzięki której klienci z okolicy dzwonią bezpośrednio.</p>
           <span class="et-progress"><span class="et-bar"></span></span>
@@ -44,7 +53,10 @@
         <button type="button" class="eco-tab" role="tab" aria-selected="false" data-eco="3" id="eco-tab-3">
           <div class="et-head">
             <span class="mono et-num">04</span>
-            <strong>Rolki & Social Media</strong>
+            <strong>
+              <span class="only-desktop">Rolki & Social Media</span>
+              <span class="only-mobile">Rolki & Social</span>
+            </strong>
           </div>
           <p>Podsyłasz surowe ujęcia z telefonu po skończonej robocie — ja montuję i publikuję dynamiczne rolki oraz posty.</p>
           <span class="et-progress"><span class="et-bar"></span></span>
@@ -528,6 +540,39 @@
   @keyframes playheadSweep {
     from { left: -30%; }
     to { left: 110%; }
+  }
+
+  @media (max-width: 767px) {
+    .eco-grid {
+      gap: 0.9rem;
+    }
+    .eco-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.45rem;
+    }
+    .eco-tab {
+      padding: 0.68rem 0.72rem;
+      border-radius: 12px;
+    }
+    .et-head {
+      gap: 0.4rem;
+      margin-bottom: 0;
+    }
+    .et-num {
+      font-size: 0.68rem;
+    }
+    .et-head strong {
+      font-size: 0.82rem;
+      line-height: 1.2;
+    }
+    .eco-tab p {
+      display: none;
+    }
+    .eco-stage {
+      min-height: 330px;
+      padding: 1.15rem;
+    }
   }
 
   @media (min-width: 960px) {

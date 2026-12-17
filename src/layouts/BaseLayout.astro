@@ -88,9 +88,8 @@ const schemaGraph = {
         root.classList.add('js-ready');
         try {
           var savedTheme = localStorage.getItem('forma-theme') || 'dark';
-          var savedAccent = localStorage.getItem('forma-accent') || 'cobalt';
           root.setAttribute('data-theme', savedTheme);
-          root.setAttribute('data-accent', savedAccent);
+          root.setAttribute('data-accent', 'cobalt');
         } catch (e) {}
       })();
     </script>

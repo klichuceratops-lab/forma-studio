@@ -22,36 +22,15 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
     </nav>
 
     <div class="nav-right">
-      <div class="theme-cluster" role="group" aria-label="Kolor i motyw">
-        <button type="button" class="dot-btn" data-accent-pick="cobalt" aria-label="Akcent kobaltowy" title="Kobalt">
-          <span style="background:#3b82f6"></span>
-        </button>
-        <button type="button" class="dot-btn" data-accent-pick="emerald" aria-label="Akcent zielony" title="Zieleń Google">
-          <span style="background:#34a853"></span>
-        </button>
-        <button type="button" class="dot-btn" data-accent-pick="lime" aria-label="Akcent limonkowy" title="Limonka">
-          <span style="background:#bef264"></span>
-        </button>
-        <button type="button" class="dot-btn" data-accent-pick="copper" aria-label="Akcent miedziany" title="Miedź">
-          <span style="background:#f59e0b"></span>
-        </button>
-        <button type="button" class="dot-btn" data-accent-pick="crimson" aria-label="Akcent czerwony" title="Szwajcarska czerwień">
-          <span style="background:#fb564a"></span>
-        </button>
-        <button type="button" class="dot-btn" data-accent-pick="cyan" aria-label="Akcent cyjanowy" title="Arktyczny cyjan">
-          <span style="background:#22d3ee"></span>
-        </button>
-        <span class="cluster-sep" aria-hidden="true"></span>
-        <button type="button" class="mode-btn" id="theme-switch-btn" aria-label="Zmień motyw jasny/ciemny" title="Jasny / Ciemny">
-          <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
-            <circle cx="12" cy="12" r="4" />
-            <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" />
-          </svg>
-          <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-          </svg>
-        </button>
-      </div>
+      <button type="button" class="mode-btn" id="theme-switch-btn" aria-label="Zmień motyw jasny/ciemny" title="Jasny / Ciemny">
+        <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" />
+        </svg>
+        <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg>
+      </button>
 
       <a href={`${base}#kontakt`} class="btn btn-primary nav-cta" id="nav-cta">Porozmawiajmy</a>
 
@@ -78,17 +57,8 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
   (function () {
     var root = document.documentElement;
     var modeBtn = document.getElementById('theme-switch-btn');
-    var dots = document.querySelectorAll('[data-accent-pick]');
     var burger = document.getElementById('mob-burger-btn');
     var sheet = document.getElementById('mob-nav-sheet');
-
-    function syncDots() {
-      var cur = root.getAttribute('data-accent') || 'cobalt';
-      dots.forEach(function (d) {
-        d.classList.toggle('active', d.getAttribute('data-accent-pick') === cur);
-      });
-    }
-    syncDots();
 
     if (modeBtn) {
       modeBtn.addEventListener('click', function () {
@@ -97,15 +67,6 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
         try { localStorage.setItem('forma-theme', next); } catch (e) {}
       });
     }
-
-    dots.forEach(function (d) {
-      d.addEventListener('click', function () {
-        var acc = d.getAttribute('data-accent-pick');
-        root.setAttribute('data-accent', acc);
-        syncDots();
-        try { localStorage.setItem('forma-accent', acc); } catch (e) {}
-      });
-    });
 
     function closeSheet() {
       if (!sheet || !burger || sheet.hidden) return;
@@ -275,47 +236,24 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
     gap: 0.48rem;
   }
 
-  .theme-cluster {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.2rem;
-    padding: 0.2rem 0.32rem;
-    border-radius: var(--radius-pill);
-    background-color: var(--bg-subtle);
-    border: 1px solid var(--border-hairline);
-  }
-
-  .dot-btn {
-    width: 1.32rem;
-    height: 1.32rem;
-    border-radius: 50%;
-    border: none;
-    background: transparent;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: transform 0.2s var(--ease-spring);
-  }
-  .dot-btn:hover { transform: scale(1.16); }
-  .dot-btn.active { box-shadow: inset 0 0 0 1.5px var(--text-primary); }
-  .dot-btn span { width: 0.64rem; height: 0.64rem; border-radius: 50%; display: block; }
-
-  .cluster-sep { width: 1px; height: 0.9rem; background-color: var(--border-strong); margin-inline: 0.14rem; }
-
   .mode-btn {
-    width: 1.62rem;
-    height: 1.62rem;
+    width: 2.35rem;
+    height: 2.35rem;
     border-radius: 50%;
-    border: none;
+    border: 1px solid var(--border-hairline);
     background: var(--bg-surface);
     color: var(--text-primary);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
+    transition: border-color 0.2s ease, color 0.2s ease, transform 0.2s var(--ease-spring);
   }
-  .mode-btn svg { width: 0.9rem; height: 0.9rem; }
+  .mode-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .mode-btn svg { width: 1rem; height: 1rem; }
   :global([data-theme='light']) .ic-sun { display: none; }
   :global([data-theme='dark']) .ic-moon { display: none; }
 

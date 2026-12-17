@@ -251,8 +251,8 @@
 
   @media (max-width: 640px) {
     .rocket-top-btn {
-      right: 1rem;
-      bottom: 4.9rem;
+      right: max(1.45rem, calc(env(safe-area-inset-right, 0px) + 1.35rem));
+      bottom: calc(5.15rem + env(safe-area-inset-bottom, 0px));
       width: 2.85rem;
       height: 2.85rem;
     }

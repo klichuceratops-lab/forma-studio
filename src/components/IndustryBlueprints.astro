@@ -3,6 +3,7 @@ const industries = [
   {
     id: 'remonty',
     label: 'Remonty & Wykończenia',
+    shortLabel: 'Remonty',
     headline: 'Pokaż jakość wykonania, zanim klient zapyta o cenę za metr.',
     summary: 'Zamiast wrzucać luźne zdjęcia na Facebooka, dostajesz uporządkowaną prezentację realizacji pod klucz, szybki formularz metrażu i widoczność w Mapach Google w Twoich miastach.',
     items: [
@@ -16,6 +17,7 @@ const industries = [
   {
     id: 'stolarstwo',
     label: 'Stolarstwo & Meble',
+    shortLabel: 'Stolarstwo',
     headline: 'Rzemiosło na wymiar zasługuje na oprawę, która uzasadnia cenę.',
     summary: 'Klient zamawiający kuchnię albo stół za kilkanaście tysięcy złotych ocenia Cię najpierw po stronie i adresie e-mail. Budujemy wizerunek pracowni klasy premium.',
     items: [
@@ -29,6 +31,7 @@ const industries = [
   {
     id: 'instalacje',
     label: 'Elektryka, HVAC & OZE',
+    shortLabel: 'Elektryka',
     headline: 'Konkret techniczny i jeden przycisk do telefonu na budowie.',
     summary: 'Klienci szukający elektryka, pompy ciepła czy klimatyzacji najczęściej wpisują hasło w telefonie. Strona ładuje się ułamku sekundy i prowadzi prosto do rozmowy.',
     items: [
@@ -42,6 +45,7 @@ const industries = [
   {
     id: 'ogrody',
     label: 'Ogrody & Brukarstwo',
+    shortLabel: 'Ogrody',
     headline: 'Sezonowe zlecenia rezerwowane jeszcze przed wiosną.',
     summary: 'Pokazujemy skalę i estetykę Twoich prac na zewnątrz — kostkę, tarasy, systemy nawadniania i pielęgnację zieleni — z prostym zbieraniem zapytań na kolejne miesiące.',
     items: [
@@ -55,6 +59,7 @@ const industries = [
   {
     id: 'gabinety',
     label: 'Gabinety & Usługi',
+    shortLabel: 'Gabinety',
     headline: 'Spokojna, uporządkowana wizytówka, która buduje zaufanie od wejścia.',
     summary: 'Dla gabinetów fizjoterapii, stomatologii, beauty, warsztatów detailingowych i lokalnych specjalistów. Jasny cennik, dojazd i szybka rezerwacja lub kontakt.',
     items: [
@@ -68,6 +73,7 @@ const industries = [
   {
     id: 'nieruchomosci',
     label: 'Nieruchomości & Flipperzy',
+    shortLabel: 'Nieruchomości',
     headline: 'Wiarygodność inwestora przy zakupie i sprzedaży mieszkań.',
     summary: 'Właściciele sprzedający mieszkanie oraz inwestorzy sprawdzają Cię w Google w 10 sekund. Profesjonalna strona i firmowa domena od razu stawiają Cię półkę wyżej.',
     items: [
@@ -103,7 +109,8 @@ const industries = [
             aria-selected={idx === 0 ? 'true' : 'false'}
             data-ind-tab={idx}
           >
-            {ind.label}
+            <span class="only-desktop">{ind.label}</span>
+            <span class="only-mobile">{ind.shortLabel}</span>
           </button>
         ))
       }
@@ -339,6 +346,29 @@ const industries = [
     font-size: 0.87rem;
     color: var(--text-primary);
     line-height: 1.5;
+  }
+
+  @media (max-width: 767px) {
+    .ind-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.4rem;
+      margin-bottom: 0.95rem;
+    }
+    .ind-pill {
+      padding: 0.5rem 0.4rem;
+      font-size: 0.75rem;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ind-stage {
+      padding: 1.15rem;
+    }
+    .ind-panel {
+      gap: 1.15rem;
+    }
   }
 
   @media (min-width: 960px) {

@@ -237,3 +237,12 @@ html.js-ready .reveal.is-visible {
 .sr-only {
   position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0);
 }
+
+/* Responsive copy helpers: concise labels on mobile, full copy on desktop */
+.only-mobile { display: none; }
+.only-desktop { display: inline; }
+
+@media (max-width: 767px) {
+  .only-mobile { display: inline; }
+  .only-desktop { display: none; }
+}

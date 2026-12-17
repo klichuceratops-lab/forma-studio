@@ -192,19 +192,20 @@ import { siteConfig } from '../data/siteConfig';
     position: relative;
     z-index: 2;
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 0.75rem;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.4rem;
   }
 
   .tl-node {
-    text-align: left;
-    background: transparent;
+    text-align: center;
+    background: var(--bg-canvas);
     border: 1px solid var(--border-hairline);
     border-radius: 12px;
-    padding: 0.9rem 1rem;
+    padding: 0.65rem 0.35rem;
     cursor: pointer;
     display: flex;
     flex-direction: column;
+    align-items: center;
     gap: 0.25rem;
     transition: border-color 0.2s ease, background-color 0.2s ease;
   }
@@ -217,12 +218,12 @@ import { siteConfig } from '../data/siteConfig';
   .node-dot {
     position: relative;
     z-index: 2;
-    width: 0.875rem;
-    height: 0.875rem;
+    width: 0.75rem;
+    height: 0.75rem;
     border-radius: 50%;
     background-color: var(--bg-surface);
     border: 2px solid var(--border-strong);
-    margin-bottom: 0.5rem;
+    margin-bottom: 0.15rem;
     transition: all 0.3s var(--ease-spring);
   }
 
@@ -399,6 +400,34 @@ import { siteConfig } from '../data/siteConfig';
     letter-spacing: 0.08em;
   }
 
+  @media (max-width: 859px) {
+    .tl-rail-wrap {
+      margin-bottom: 1.1rem;
+    }
+
+    .node-title {
+      display: none;
+    }
+
+    .node-day {
+      font-size: 0.62rem;
+      letter-spacing: 0.04em;
+    }
+
+    .tl-box {
+      padding: 1.1rem;
+    }
+
+    .td-col {
+      padding: 1.05rem 1.1rem;
+    }
+
+    .tl-step-btn {
+      padding: 0.44rem 0.72rem;
+      font-size: 0.7rem;
+    }
+  }
+
   @media (min-width: 860px) {
     .tl-rail-bg {
       display: block;
@@ -410,9 +439,17 @@ import { siteConfig } from '../data/siteConfig';
     }
 
     .tl-node {
+      text-align: left;
+      align-items: flex-start;
       border: none;
       background: transparent !important;
       padding: 0 0.5rem 0 0;
+    }
+
+    .node-dot {
+      width: 0.875rem;
+      height: 0.875rem;
+      margin-bottom: 0.5rem;
     }
 
     .tl-detail {
