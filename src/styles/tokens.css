@@ -68,16 +68,16 @@
 }
 
 [data-accent='emerald'] {
-  --accent: #059669;
-  --accent-rgb: 5, 150, 105;
+  --accent: #188038;
+  --accent-rgb: 24, 128, 56;
   --accent-fg: #ffffff;
-  --accent-soft: rgba(5, 150, 105, 0.11);
+  --accent-soft: rgba(24, 128, 56, 0.11);
 }
 [data-theme='dark'][data-accent='emerald'] {
-  --accent: #10b981;
-  --accent-rgb: 16, 185, 129;
-  --accent-fg: #05130d;
-  --accent-soft: rgba(16, 185, 129, 0.16);
+  --accent: #34a853;
+  --accent-rgb: 52, 168, 83;
+  --accent-fg: #041208;
+  --accent-soft: rgba(52, 168, 83, 0.16);
 }
 
 [data-accent='copper'] {
