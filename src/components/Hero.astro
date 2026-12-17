@@ -63,7 +63,21 @@ import { siteConfig } from '../data/siteConfig';
   </div>
 
   <div class="ticker-bar" aria-hidden="true">
-    <div class="ticker-track mono">
+    <div class="ticker-group mono">
+      <span>AUTORSKIE STRONY WWW</span><span class="sep">✦</span>
+      <span>POCZTA GOOGLE WORKSPACE</span><span class="sep">✦</span>
+      <span>WIZYTÓWKA GOOGLE MAPS</span><span class="sep">✦</span>
+      <span>0 ZŁ OPŁATY STARTOWEJ</span><span class="sep">✦</span>
+      <span>START W 7 DNI</span><span class="sep">✦</span>
+      <span>ROLKI & SOCIAL MEDIA</span><span class="sep">✦</span>
+      <span>AUTORSKIE STRONY WWW</span><span class="sep">✦</span>
+      <span>POCZTA GOOGLE WORKSPACE</span><span class="sep">✦</span>
+      <span>WIZYTÓWKA GOOGLE MAPS</span><span class="sep">✦</span>
+      <span>0 ZŁ OPŁATY STARTOWEJ</span><span class="sep">✦</span>
+      <span>START W 7 DNI</span><span class="sep">✦</span>
+      <span>ROLKI & SOCIAL MEDIA</span><span class="sep">✦</span>
+    </div>
+    <div class="ticker-group mono">
       <span>AUTORSKIE STRONY WWW</span><span class="sep">✦</span>
       <span>POCZTA GOOGLE WORKSPACE</span><span class="sep">✦</span>
       <span>WIZYTÓWKA GOOGLE MAPS</span><span class="sep">✦</span>
@@ -390,30 +404,35 @@ import { siteConfig } from '../data/siteConfig';
   .ticker-bar {
     position: relative;
     z-index: 2;
+    display: flex;
     border-top: 1px solid var(--border-hairline);
     background-color: var(--bg-subtle);
     padding-block: 0.82rem;
     overflow: hidden;
+    user-select: none;
   }
 
-  .ticker-track {
+  .ticker-group {
+    flex-shrink: 0;
     display: flex;
-    width: max-content;
     align-items: center;
-    gap: 1.6rem;
+    gap: 1.65rem;
+    padding-right: 1.65rem;
+    white-space: nowrap;
     font-size: 0.72rem;
     font-weight: 600;
     letter-spacing: 0.1em;
     color: var(--text-muted);
-    animation: tickerSlide 32s linear infinite;
+    animation: tickerSlide 38s linear infinite;
+    will-change: transform;
   }
 
-  .ticker-bar:hover .ticker-track { animation-play-state: paused; }
-  .ticker-track .sep { color: var(--accent); font-size: 0.65rem; }
+  .ticker-bar:hover .ticker-group { animation-play-state: paused; }
+  .ticker-group .sep { color: var(--accent); font-size: 0.65rem; }
 
   @keyframes tickerSlide {
     from { transform: translate3d(0, 0, 0); }
-    to { transform: translate3d(-50%, 0, 0); }
+    to { transform: translate3d(-100%, 0, 0); }
   }
 
   @media (max-width: 600px) {

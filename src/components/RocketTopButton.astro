@@ -32,6 +32,7 @@
 <script is:inline>
   (function () {
     var btn = document.getElementById('rocket-top-btn');
+    var mainEl = document.getElementById('main-content');
     if (!btn) return;
     var launching = false;
 
@@ -43,6 +44,17 @@
     window.addEventListener('scroll', syncVisibility, { passive: true });
     syncVisibility();
 
+    function applyScreenShake(intensity) {
+      if (!mainEl) return;
+      if (intensity <= 0.05) {
+        mainEl.style.transform = '';
+        return;
+      }
+      var dx = (Math.random() - 0.5) * 2 * intensity;
+      var dy = (Math.random() - 0.5) * 2 * intensity;
+      mainEl.style.transform = 'translate3d(' + dx.toFixed(2) + 'px,' + dy.toFixed(2) + 'px,0)';
+    }
+
     function smoothRocketScrollToTop(duration) {
       var startY = window.scrollY;
       var startTime = performance.now();
@@ -50,13 +62,19 @@
       function step(now) {
         var elapsed = now - startTime;
         var t = Math.min(1, elapsed / duration);
-        // Smooth rocket acceleration (easeInOutCubic)
         var ease = t < 0.5
           ? 4 * t * t * t
           : 1 - Math.pow(-2 * t + 2, 3) / 2;
         window.scrollTo(0, Math.round(startY * (1 - ease)));
+
+        // Subtle liftoff turbulence peaking early and smoothly damping to 0 on landing
+        var rumble = t < 0.82 ? Math.sin(t * Math.PI) * 2.4 : 0;
+        applyScreenShake(rumble);
+
         if (t < 1) {
           requestAnimationFrame(step);
+        } else {
+          applyScreenShake(0);
         }
       }
       requestAnimationFrame(step);
@@ -70,20 +88,31 @@
       }
       launching = true;
 
-      // Phase 1: Ignition rumble (subtle micro-shake + flame)
+      // Phase 1: Engine ignition rumble on button + subtle screen tremor
       btn.classList.add('is-igniting');
+      var igniteStart = performance.now();
+      var igniteRaf = null;
+      function igniteShake(now) {
+        if (now - igniteStart < 240) {
+          applyScreenShake(1.6);
+          igniteRaf = requestAnimationFrame(igniteShake);
+        }
+      }
+      igniteRaf = requestAnimationFrame(igniteShake);
 
       setTimeout(function () {
-        // Phase 2: Liftoff! Rocket shoots up while page accelerates to top
+        if (igniteRaf) cancelAnimationFrame(igniteRaf);
+        // Phase 2: Liftoff! Rocket shoots up while page accelerates with decaying rumble
         btn.classList.remove('is-igniting');
         btn.classList.add('is-launching');
-        smoothRocketScrollToTop(760);
+        smoothRocketScrollToTop(780);
 
         setTimeout(function () {
+          applyScreenShake(0);
           btn.classList.remove('is-launching', 'is-visible');
           launching = false;
           syncVisibility();
-        }, 820);
+        }, 840);
       }, 240);
     });
   })();
