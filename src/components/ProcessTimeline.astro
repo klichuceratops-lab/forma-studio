@@ -1,0 +1,297 @@
+---
+import { siteConfig } from '../data/siteConfig';
+---
+
+<section class="section timeline-section" id="proces">
+  <div class="container">
+    <div class="tl-head reveal">
+      <div>
+        <p class="kicker">SZYBKIE WDROŻENIE • MINIMUM TWOJEGO CZASU</p>
+        <h2>Od rozmowy do działającej strony w 7 dni.</h2>
+      </div>
+      <p class="lead tl-lead">
+        Kliknij dowolny etap na osi poniżej i zobacz, jak wygląda cały proces — bez odrywania Cię od codziennej pracy.
+      </p>
+    </div>
+
+    <div class="tl-box panel reveal">
+      <!-- Interactive Laser Progress Rail -->
+      <div class="tl-rail-wrap">
+        <div class="tl-rail-bg" aria-hidden="true">
+          <div class="tl-rail-fill" id="tl-rail-fill" style="width: 12.5%;"></div>
+        </div>
+        <div class="tl-nodes" role="tablist" aria-label="Etapy 7-dniowego wdrożenia">
+          {
+            siteConfig.timeline.map((step, idx) => (
+              <button
+                type="button"
+                role="tab"
+                class:list={['tl-node', idx === 0 && 'is-active']}
+                aria-selected={idx === 0 ? 'true' : 'false'}
+                data-tl-step={idx}
+              >
+                <span class="node-dot" aria-hidden="true" />
+                <span class="mono node-day">{step.day}</span>
+                <strong class="node-title">{step.title}</strong>
+              </button>
+            ))
+          }
+        </div>
+      </div>
+
+      <!-- Active Day Comparison Card -->
+      <div class="tl-panels">
+        {
+          siteConfig.timeline.map((step, idx) => (
+            <div class:list={['tl-detail', idx === 0 && 'is-shown']} data-tl-panel={idx} hidden={idx !== 0}>
+              <div class="td-col td-client">
+                <span class="mono td-tag">TWÓJ UDZIAŁ</span>
+                <strong>{step.yourTime}</strong>
+                <p>Nie musisz znać się na serwerach, pisaniu tekstów ani konfiguracji skrzynek.</p>
+              </div>
+
+              <div class="td-col td-studio">
+                <span class="mono td-tag tag-accent">PO MOJEJ STRONIE</span>
+                <strong>{step.title}</strong>
+                <p>{step.myWork}</p>
+                <div class="td-deliverable mono">
+                  <span>EFEKT ETAPU:</span>
+                  <b>{step.deliverable}</b>
+                </div>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  (function () {
+    var nodes = document.querySelectorAll('[data-tl-step]');
+    var panels = document.querySelectorAll('[data-tl-panel]');
+    var fill = document.getElementById('tl-rail-fill');
+    var stops = ['12.5%', '37.5%', '62.5%', '100%'];
+
+    function setStep(idx) {
+      nodes.forEach(function (n, i) {
+        n.classList.toggle('is-active', i === idx);
+        n.classList.toggle('is-done', i < idx);
+        n.setAttribute('aria-selected', String(i === idx));
+      });
+      if (fill) fill.style.width = stops[idx] || '100%';
+      panels.forEach(function (p, i) {
+        if (i === idx) {
+          p.hidden = false;
+          requestAnimationFrame(function () { p.classList.add('is-shown'); });
+        } else {
+          p.classList.remove('is-shown');
+          p.hidden = true;
+        }
+      });
+    }
+
+    nodes.forEach(function (n) {
+      n.addEventListener('click', function () {
+        setStep(Number(n.getAttribute('data-tl-step')));
+      });
+    });
+  })();
+</script>
+
+<style>
+  .timeline-section {
+    border-top: 1px solid var(--border-hairline);
+  }
+
+  .tl-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-bottom: clamp(2.25rem, 4.5vw, 3.25rem);
+  }
+
+  .tl-lead {
+    max-width: 42ch;
+  }
+
+  .tl-box {
+    padding: clamp(1.5rem, 3.5vw, 2.5rem);
+  }
+
+  .tl-rail-wrap {
+    position: relative;
+    margin-bottom: 2rem;
+  }
+
+  .tl-rail-bg {
+    display: none;
+    position: absolute;
+    top: 0.55rem;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background-color: var(--border-strong);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .tl-rail-fill {
+    height: 100%;
+    background-color: var(--accent);
+    box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.8);
+    transition: width 0.45s var(--ease-spring);
+  }
+
+  .tl-nodes {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  .tl-node {
+    text-align: left;
+    background: transparent;
+    border: 1px solid var(--border-hairline);
+    border-radius: 12px;
+    padding: 0.9rem 1rem;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .tl-node.is-active {
+    border-color: var(--accent);
+    background-color: var(--accent-soft);
+  }
+
+  .node-dot {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 50%;
+    background-color: var(--bg-surface);
+    border: 2px solid var(--border-strong);
+    margin-bottom: 0.35rem;
+    transition: all 0.3s var(--ease-spring);
+  }
+
+  .tl-node.is-active .node-dot,
+  .tl-node.is-done .node-dot {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.18);
+  }
+
+  .node-day {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    color: var(--accent);
+  }
+
+  .node-title {
+    font-size: 0.94rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+  }
+
+  .tl-detail {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.15rem;
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+    transition: opacity 0.32s var(--ease-spring), transform 0.32s var(--ease-spring);
+  }
+
+  .tl-detail.is-shown {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+
+  .td-col {
+    padding: 1.4rem 1.5rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-hairline);
+  }
+
+  .td-client {
+    background-color: var(--bg-subtle);
+  }
+
+  .td-studio {
+    background-color: var(--bg-canvas);
+    border-color: rgba(var(--accent-rgb), 0.35);
+  }
+
+  .td-tag {
+    display: inline-block;
+    font-size: 0.67rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    color: var(--text-muted);
+    margin-bottom: 0.45rem;
+  }
+
+  .tag-accent {
+    color: var(--accent);
+  }
+
+  .td-col strong {
+    display: block;
+    font-size: 1.12rem;
+    margin-bottom: 0.45rem;
+  }
+
+  .td-col p {
+    font-size: 0.89rem;
+    color: var(--text-secondary);
+    line-height: 1.58;
+  }
+
+  .td-deliverable {
+    margin-top: 1.1rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--border-hairline);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.74rem;
+  }
+
+  .td-deliverable span {
+    color: var(--text-muted);
+  }
+
+  .td-deliverable b {
+    color: var(--accent);
+  }
+
+  @media (min-width: 860px) {
+    .tl-rail-bg {
+      display: block;
+    }
+
+    .tl-nodes {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+    }
+
+    .tl-node {
+      border: none;
+      background: transparent !important;
+      padding: 0 0.5rem 0 0;
+    }
+
+    .tl-detail {
+      grid-template-columns: 0.78fr 1.22fr;
+    }
+  }
+</style>

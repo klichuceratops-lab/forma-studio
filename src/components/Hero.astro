@@ -1,0 +1,414 @@
+---
+import { siteConfig } from '../data/siteConfig';
+---
+
+<section class="hero-stage" id="hero">
+  <canvas id="antigravity-field" class="ag-canvas" aria-hidden="true"></canvas>
+  <div class="hero-vignette" aria-hidden="true"></div>
+
+  <div class="container hero-content">
+    <p class="kicker hero-stagger" style="--s: 0ms">
+      MODEL WaaS • {siteConfig.region}
+    </p>
+
+    <h1 class="hero-headline hero-stagger" style="--s: 70ms">
+      Strona, która robi wrażenie.<br />
+      <span class="muted-line">Technologia, o której zapominasz.</span>
+    </h1>
+
+    <p class="lead hero-sub hero-stagger" style="--s: 140ms">
+      Projektuję dopracowane strony WWW, spinam firmową pocztę i widoczność w Google — bez wielotysięcznych kosztów na wejściu. Płacisz jeden prosty abonament od <strong>250 zł/mies.</strong>, a całą resztę masz pod stałą opieką.
+    </p>
+
+    <div class="hero-cta-row hero-stagger" style="--s: 210ms">
+      <a href="#realizacje" class="btn btn-primary magnetic-btn" id="hero-see-work">
+        <span>Zobacz podgląd realizacji</span>
+        <svg class="icon-shift" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M5 10h10m0 0l-4-4m4 4l-4 4" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </a>
+      <a href="#abonament" class="btn btn-ghost magnetic-btn" id="hero-see-plans">
+        <span>Kalkulator abonamentu</span>
+      </a>
+    </div>
+
+    <div class="floating-dock hero-stagger" style="--s: 290ms" id="hero-dock">
+      <div class="dock-card panel">
+        <div class="dc-top">
+          <span class="dc-dot"></span>
+          <span class="mono dc-tag">0 ZŁ NA START</span>
+        </div>
+        <strong>Start bez bariery wejścia</strong>
+        <p>Budowa strony, domena .pl i serwer w cenie stałego abonamentu.</p>
+      </div>
+
+      <div class="dock-card panel dock-card-center">
+        <div class="dc-top">
+          <span class="dc-dot"></span>
+          <span class="mono dc-tag">PEŁNY EKOSYSTEM</span>
+        </div>
+        <strong>WWW + Workspace + Google</strong>
+        <p>Spójna marka od pierwszego kliknięcia w Mapach po wycenę na mailu.</p>
+      </div>
+
+      <div class="dock-card panel">
+        <div class="dc-top">
+          <span class="dc-dot"></span>
+          <span class="mono dc-tag">STAŁA OPIEKA</span>
+        </div>
+        <strong>Zmiany na jedną wiadomość</strong>
+        <p>Nowe zdjęcia czy cennik podsyłasz z telefonu — wdrażam je za Ciebie.</p>
+      </div>
+    </div>
+
+    <span class="physics-hint mono" aria-hidden="true">✦ Kliknij w dowolne miejsce tła, aby wyzwolić falę magnetyczną</span>
+  </div>
+
+  <div class="ticker-bar" aria-hidden="true">
+    <div class="ticker-track mono">
+      <span>AUTORSKIE STRONY WWW</span><span class="sep">✦</span>
+      <span>POCZTA GOOGLE WORKSPACE</span><span class="sep">✦</span>
+      <span>WIZYTÓWKA GOOGLE MAPS</span><span class="sep">✦</span>
+      <span>0 ZŁ OPŁATY STARTOWEJ</span><span class="sep">✦</span>
+      <span>START W 7 DNI</span><span class="sep">✦</span>
+      <span>ROLKI & SOCIAL MEDIA</span><span class="sep">✦</span>
+      <span>AUTORSKIE STRONY WWW</span><span class="sep">✦</span>
+      <span>POCZTA GOOGLE WORKSPACE</span><span class="sep">✦</span>
+      <span>WIZYTÓWKA GOOGLE MAPS</span><span class="sep">✦</span>
+      <span>0 ZŁ OPŁATY STARTOWEJ</span><span class="sep">✦</span>
+      <span>START W 7 DNI</span><span class="sep">✦</span>
+      <span>ROLKI & SOCIAL MEDIA</span><span class="sep">✦</span>
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  (function () {
+    var canvas = document.getElementById('antigravity-field');
+    if (canvas && canvas.getContext) {
+      var ctx = canvas.getContext('2d');
+      var width = 0, height = 0;
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var points = [];
+      var waves = [];
+      var pointer = { x: -9999, y: -9999, active: false };
+      var isVisible = true, rafId = null, time = 0;
+
+      function readColors() {
+        var cs = getComputedStyle(document.documentElement);
+        return {
+          base: cs.getPropertyValue('--particle-base').trim() || '235, 240, 250',
+          accent: cs.getPropertyValue('--accent-rgb').trim() || '59, 130, 246',
+        };
+      }
+      var palette = readColors();
+      new MutationObserver(function () { palette = readColors(); }).observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-theme', 'data-accent'],
+      });
+
+      function rebuildGrid() {
+        var rect = canvas.parentElement.getBoundingClientRect();
+        width = rect.width;
+        height = rect.height;
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        points = [];
+        var spacing = width < 640 ? 44 : 46;
+        var cols = Math.ceil(width / spacing);
+        var rows = Math.ceil(height / spacing);
+        var offsetX = (width - (cols - 1) * spacing) / 2;
+        var offsetY = (height - (rows - 1) * spacing) / 2;
+
+        for (var r = 0; r < rows; r++) {
+          for (var c = 0; c < cols; c++) {
+            var ox = offsetX + c * spacing;
+            var oy = offsetY + r * spacing;
+            points.push({ ox: ox, oy: oy, x: ox, y: oy, vx: 0, vy: 0, angle: 0 });
+          }
+        }
+      }
+
+      rebuildGrid();
+      window.addEventListener('resize', rebuildGrid);
+
+      var stage = canvas.parentElement;
+      stage.addEventListener('pointermove', function (e) {
+        var rect = canvas.getBoundingClientRect();
+        pointer.x = e.clientX - rect.left;
+        pointer.y = e.clientY - rect.top;
+        pointer.active = true;
+      });
+      stage.addEventListener('pointerleave', function () { pointer.active = false; });
+
+      // Click shockwave ripple!
+      stage.addEventListener('pointerdown', function (e) {
+        if (e.target.closest('a, button')) return;
+        var rect = canvas.getBoundingClientRect();
+        waves.push({
+          x: e.clientX - rect.left,
+          y: e.clientY - rect.top,
+          r: 10,
+          life: 1,
+        });
+      });
+
+      function tick() {
+        if (!isVisible) { rafId = null; return; }
+        time += 0.018;
+        ctx.clearRect(0, 0, width, height);
+
+        // Advance shockwaves
+        for (var wIdx = waves.length - 1; wIdx >= 0; wIdx--) {
+          var wv = waves[wIdx];
+          wv.r += 11;
+          wv.life *= 0.962;
+          if (wv.life < 0.04 || wv.r > Math.max(width, height) * 1.1) {
+            waves.splice(wIdx, 1);
+          }
+        }
+
+        var radius = 245;
+        var rSq = radius * radius;
+        var focusX = pointer.active ? pointer.x : width * 0.5 + Math.cos(time * 0.65) * (width * 0.28);
+        var focusY = pointer.active ? pointer.y : height * 0.42 + Math.sin(time * 0.95) * (height * 0.2);
+
+        for (var i = 0; i < points.length; i++) {
+          var p = points[i];
+          var tx = p.ox + Math.sin(time + p.oy * 0.012) * 3.5;
+          var ty = p.oy + Math.cos(time + p.ox * 0.012) * 3.5;
+          var influence = 0;
+
+          var dx = p.x - focusX;
+          var dy = p.y - focusY;
+          var distSq = dx * dx + dy * dy;
+          if (distSq < rSq && distSq > 0.1) {
+            var dist = Math.sqrt(distSq);
+            influence = Math.pow(1 - dist / radius, 1.85);
+            var push = influence * (pointer.active ? 40 : 26);
+            tx += (dx / dist) * push - (dy / dist) * (push * 0.32);
+            ty += (dy / dist) * push + (dx / dist) * (push * 0.32);
+          }
+
+          // Shockwave ring impulse
+          for (var k = 0; k < waves.length; k++) {
+            var sw = waves[k];
+            var sdx = p.x - sw.x;
+            var sdy = p.y - sw.y;
+            var sd = Math.sqrt(sdx * sdx + sdy * sdy) || 1;
+            var band = Math.abs(sd - sw.r);
+            if (band < 75) {
+              var sInf = (1 - band / 75) * sw.life;
+              influence = Math.min(1, influence + sInf * 0.95);
+              tx += (sdx / sd) * sInf * 36;
+              ty += (sdy / sd) * sInf * 36;
+            }
+          }
+
+          p.vx = (p.vx + (tx - p.x) * 0.13) * 0.78;
+          p.vy = (p.vy + (ty - p.y) * 0.13) * 0.78;
+          p.x += p.vx;
+          p.y += p.vy;
+
+          var targetAngle = influence > 0.03
+            ? Math.atan2(focusY - p.y, focusX - p.x) + Math.PI / 2
+            : Math.sin(time * 0.7 + (p.ox + p.oy) * 0.005) * 0.65;
+          p.angle += (targetAngle - p.angle) * 0.16;
+
+          var len = 5.5 + influence * 13;
+          var alpha = 0.21 + influence * 0.75;
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.angle);
+          ctx.beginPath();
+          ctx.moveTo(-len * 0.5, 0);
+          ctx.lineTo(len * 0.5, 0);
+          ctx.strokeStyle =
+            influence > 0.05
+              ? 'rgba(' + palette.accent + ',' + alpha.toFixed(2) + ')'
+              : 'rgba(' + palette.base + ',' + alpha.toFixed(2) + ')';
+          ctx.lineWidth = 1.65 + influence * 1.3;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        rafId = requestAnimationFrame(tick);
+      }
+
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        rafId = requestAnimationFrame(tick);
+        if ('IntersectionObserver' in window) {
+          var heroObs = new IntersectionObserver(function (entries) {
+            isVisible = entries[0].isIntersecting;
+            if (isVisible && !rafId) rafId = requestAnimationFrame(tick);
+          });
+          heroObs.observe(stage);
+        }
+      } else {
+        tick();
+        isVisible = false;
+      }
+    }
+
+    if (window.matchMedia('(pointer: fine)').matches) {
+      document.querySelectorAll('.magnetic-btn').forEach(function (btn) {
+        btn.addEventListener('pointermove', function (e) {
+          var r = btn.getBoundingClientRect();
+          var x = (e.clientX - r.left - r.width / 2) * 0.18;
+          var y = (e.clientY - r.top - r.height / 2) * 0.24;
+          btn.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)';
+        });
+        btn.addEventListener('pointerleave', function () {
+          btn.style.transform = '';
+        });
+      });
+    }
+  })();
+</script>
+
+<style>
+  .hero-stage {
+    position: relative;
+    padding-top: clamp(3rem, 6vw, 5.5rem);
+    overflow: hidden;
+    border-bottom: 1px solid var(--border-hairline);
+    cursor: crosshair;
+  }
+
+  .hero-stage a,
+  .hero-stage button {
+    cursor: pointer;
+  }
+
+  .ag-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .hero-vignette {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: radial-gradient(ellipse 70% 60% at 50% 38%, transparent 0%, var(--bg-canvas) 93%);
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding-bottom: clamp(2.5rem, 5vw, 4.25rem);
+  }
+
+  .hero-headline { max-width: 17ch; margin-bottom: 1.35rem; }
+  .muted-line { color: var(--text-secondary); font-weight: 700; }
+  .hero-sub { margin-bottom: 2.15rem; max-width: 56ch; }
+  .hero-sub strong { color: var(--text-primary); font-weight: 700; }
+
+  .hero-cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.9rem;
+    margin-bottom: clamp(2.75rem, 5.5vw, 4rem);
+  }
+
+  .hero-stagger {
+    animation: heroRise 0.75s var(--ease-spring) both;
+    animation-delay: var(--s, 0ms);
+  }
+
+  @keyframes heroRise {
+    from { opacity: 0; transform: translate3d(0, 22px, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+  }
+
+  .floating-dock {
+    width: 100%;
+    max-width: 980px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    text-align: left;
+    cursor: default;
+  }
+
+  .dock-card {
+    padding: 1.3rem 1.45rem;
+    border-radius: var(--radius-md);
+    background: var(--bg-glass);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    transition: transform 0.32s var(--ease-spring), border-color 0.25s ease;
+  }
+
+  .dock-card:hover {
+    transform: translate3d(0, -5px, 0);
+    border-color: rgba(var(--accent-rgb), 0.45);
+  }
+
+  .dc-top { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.6rem; }
+  .dc-dot { width: 0.45rem; height: 0.45rem; border-radius: 50%; background-color: var(--accent); }
+  .dc-tag { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.09em; color: var(--text-muted); }
+  .dock-card strong { display: block; font-size: 1.02rem; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 0.28rem; }
+  .dock-card p { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5; }
+
+  .physics-hint {
+    margin-top: 1.65rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    opacity: 0.75;
+    user-select: none;
+  }
+
+  .ticker-bar {
+    position: relative;
+    z-index: 2;
+    border-top: 1px solid var(--border-hairline);
+    background-color: var(--bg-subtle);
+    padding-block: 0.82rem;
+    overflow: hidden;
+  }
+
+  .ticker-track {
+    display: flex;
+    width: max-content;
+    align-items: center;
+    gap: 1.6rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    animation: tickerSlide 32s linear infinite;
+  }
+
+  .ticker-bar:hover .ticker-track { animation-play-state: paused; }
+  .ticker-track .sep { color: var(--accent); font-size: 0.65rem; }
+
+  @keyframes tickerSlide {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(-50%, 0, 0); }
+  }
+
+  @media (max-width: 600px) {
+    .hero-cta-row, .hero-cta-row .btn { width: 100%; }
+  }
+
+  @media (min-width: 860px) {
+    .floating-dock { grid-template-columns: repeat(3, 1fr); }
+    .dock-card-center { transform: translate3d(0, -8px, 0); }
+    .dock-card-center:hover { transform: translate3d(0, -13px, 0); }
+  }
+</style>

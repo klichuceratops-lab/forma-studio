@@ -1,16 +1,26 @@
 ---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import EcosystemShowcase from '../components/EcosystemShowcase.astro';
+import ProcessTimeline from '../components/ProcessTimeline.astro';
+import PortfolioStage from '../components/PortfolioStage.astro';
+import PricingDeck from '../components/PricingDeck.astro';
+import ContactMinimal from '../components/ContactMinimal.astro';
+import FloatingQuickDock from '../components/FloatingQuickDock.astro';
+import Footer from '../components/Footer.astro';
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout canonicalPath="/">
+  <Header />
+  <main id="main-content">
+    <Hero />
+    <EcosystemShowcase />
+    <ProcessTimeline />
+    <PortfolioStage />
+    <PricingDeck />
+    <ContactMinimal />
+  </main>
+  <FloatingQuickDock />
+  <Footer />
+</BaseLayout>

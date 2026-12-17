@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { siteConfig } from '../data/siteConfig';
+---
+
+<BaseLayout
+  title={`404 — Nie znaleziono strony | ${siteConfig.brandName}`}
+  description="Szukana podstrona nie istnieje lub zmieniła adres."
+  canonicalPath="/404"
+>
+  <Header />
+  <main id="main-content" class="section" style="min-height: 68vh; display: flex; align-items: center;">
+    <div class="container" style="text-align: center; max-width: 38rem;">
+      <p class="kicker" style="justify-content: center;">BŁĄD 404</p>
+      <h1 style="font-size: clamp(2.5rem, 6vw, 4.25rem); margin-bottom: 1rem;">Ta podstrona wypadła z orbity.</h1>
+      <p class="lead" style="margin: 0 auto 2rem;">
+        Adres mógł ulec zmianie albo wpisano go z literówką. Wróć na stronę główną, aby sprawdzić podgląd realizacji i pakiety.
+      </p>
+      <a href={import.meta.env.BASE_URL} class="btn btn-primary">Wróć na stronę główną →</a>
+    </div>
+  </main>
+  <Footer />
+</BaseLayout>

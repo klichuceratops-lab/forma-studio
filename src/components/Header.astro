@@ -1,0 +1,342 @@
+---
+import { siteConfig } from '../data/siteConfig';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+
+<header class="nav-shell" id="site-header">
+  <div class="nav-fade-mask" aria-hidden="true"></div>
+  <div class="nav-capsule">
+    <a href={`${base}#hero`} class="nav-brand" id="nav-brand">
+      <span class="brand-orb" aria-hidden="true"></span>
+      <span>{siteConfig.brandName}</span>
+    </a>
+
+    <nav class="nav-links" id="scrollspy-nav" aria-label="Nawigacja główna">
+      <span class="nav-glide-pill" id="nav-glide-pill" aria-hidden="true"></span>
+      <a href={`${base}#ekosystem`} data-spy-link="ekosystem">Ekosystem</a>
+      <a href={`${base}#proces`} data-spy-link="proces">7 dni do startu</a>
+      <a href={`${base}#realizacje`} data-spy-link="realizacje">Realizacje</a>
+      <a href={`${base}#abonament`} data-spy-link="abonament">Abonament</a>
+      <a href={`${base}#kontakt`} data-spy-link="kontakt">Kontakt</a>
+    </nav>
+
+    <div class="nav-right">
+      <div class="theme-cluster" role="group" aria-label="Kolor i motyw">
+        <button type="button" class="dot-btn" data-accent-pick="cobalt" aria-label="Akcent kobaltowy" title="Kobalt">
+          <span style="background:#3b82f6"></span>
+        </button>
+        <button type="button" class="dot-btn" data-accent-pick="emerald" aria-label="Akcent szmaragdowy" title="Szmaragd">
+          <span style="background:#10b981"></span>
+        </button>
+        <button type="button" class="dot-btn" data-accent-pick="copper" aria-label="Akcent miedziany" title="Miedź">
+          <span style="background:#f59e0b"></span>
+        </button>
+        <span class="cluster-sep" aria-hidden="true"></span>
+        <button type="button" class="mode-btn" id="theme-switch-btn" aria-label="Zmień motyw jasny/ciemny" title="Jasny / Ciemny">
+          <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" />
+          </svg>
+          <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+        </button>
+      </div>
+
+      <a href={`${base}#kontakt`} class="btn btn-primary nav-cta" id="nav-cta">Porozmawiajmy</a>
+
+      <button type="button" class="mob-burger" id="mob-burger-btn" aria-label="Menu mobilne" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 8h16M4 16h16" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Clean Floating Mobile Menu Sheet -->
+  <div class="mob-sheet panel" id="mob-nav-sheet" hidden>
+    <a href={`${base}#ekosystem`}>01 / Ekosystem usługi</a>
+    <a href={`${base}#proces`}>02 / Start w 7 dni</a>
+    <a href={`${base}#realizacje`}>03 / Podgląd realizacji</a>
+    <a href={`${base}#abonament`}>04 / Abonament i kalkulator</a>
+    <a href={`${base}#kontakt`} class="btn btn-primary" style="margin-top:0.5rem;width:100%">Skonfiguruj pakiet →</a>
+  </div>
+</header>
+
+<script is:inline>
+  (function () {
+    var root = document.documentElement;
+    var modeBtn = document.getElementById('theme-switch-btn');
+    var dots = document.querySelectorAll('[data-accent-pick]');
+    var burger = document.getElementById('mob-burger-btn');
+    var sheet = document.getElementById('mob-nav-sheet');
+
+    function syncDots() {
+      var cur = root.getAttribute('data-accent') || 'cobalt';
+      dots.forEach(function (d) {
+        d.classList.toggle('active', d.getAttribute('data-accent-pick') === cur);
+      });
+    }
+    syncDots();
+
+    if (modeBtn) {
+      modeBtn.addEventListener('click', function () {
+        var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        try { localStorage.setItem('forma-theme', next); } catch (e) {}
+      });
+    }
+
+    dots.forEach(function (d) {
+      d.addEventListener('click', function () {
+        var acc = d.getAttribute('data-accent-pick');
+        root.setAttribute('data-accent', acc);
+        syncDots();
+        try { localStorage.setItem('forma-accent', acc); } catch (e) {}
+      });
+    });
+
+    if (burger && sheet) {
+      burger.addEventListener('click', function () {
+        var open = !sheet.hidden;
+        sheet.hidden = open;
+        burger.setAttribute('aria-expanded', String(!open));
+      });
+      sheet.querySelectorAll('a').forEach(function (a) {
+        a.addEventListener('click', function () {
+          sheet.hidden = true;
+          burger.setAttribute('aria-expanded', 'false');
+        });
+      });
+    }
+
+    // Gliding Scroll-Spy Pill inside Navigation Capsule
+    var pill = document.getElementById('nav-glide-pill');
+    var spyLinks = document.querySelectorAll('[data-spy-link]');
+    function movePillTo(link) {
+      if (!pill || !link || link.offsetParent === null) return;
+      pill.style.opacity = '1';
+      pill.style.width = link.offsetWidth + 'px';
+      pill.style.transform = 'translate3d(' + link.offsetLeft + 'px, 0, 0)';
+      spyLinks.forEach(function (l) { l.classList.toggle('is-current', l === link); });
+    }
+
+    if ('IntersectionObserver' in window && spyLinks.length) {
+      var secMap = {};
+      spyLinks.forEach(function (l) {
+        secMap[l.getAttribute('data-spy-link')] = l;
+      });
+      var spyObs = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              var id = entry.target.id;
+              if (id === 'hero' && pill) {
+                pill.style.opacity = '0';
+                spyLinks.forEach(function (l) { l.classList.remove('is-current'); });
+              } else if (secMap[id]) {
+                movePillTo(secMap[id]);
+              }
+            }
+          });
+        },
+        { rootMargin: '-32% 0px -55% 0px' }
+      );
+      ['hero', 'ekosystem', 'proces', 'realizacje', 'abonament', 'kontakt'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) spyObs.observe(el);
+      });
+    }
+  })();
+</script>
+
+<style>
+  .nav-shell {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    padding: 0.85rem var(--container-pad) 0;
+    pointer-events: none;
+  }
+
+  /* Melts scrolling content behind floating capsule */
+  .nav-fade-mask {
+    position: absolute;
+    inset: 0 0 -1.25rem 0;
+    background: linear-gradient(180deg, var(--bg-canvas) 28%, transparent 100%);
+    pointer-events: none;
+    z-index: -1;
+    opacity: 0.92;
+  }
+
+  .nav-capsule {
+    pointer-events: auto;
+    max-width: 1120px;
+    margin-inline: auto;
+    height: 3.75rem;
+    padding: 0.42rem 0.52rem 0.42rem 1.15rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--header-bg);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--border-hairline);
+    box-shadow: var(--specular-edge), 0 14px 36px -12px rgba(0, 0, 0, 0.24);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .nav-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-weight: 800;
+    font-size: 0.96rem;
+    letter-spacing: -0.03em;
+  }
+
+  .brand-orb {
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background-color: var(--accent);
+    box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.75);
+  }
+
+  .nav-links {
+    display: none;
+    position: relative;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.2rem;
+  }
+
+  .nav-glide-pill {
+    position: absolute;
+    top: 0.2rem;
+    bottom: 0.2rem;
+    left: 0;
+    width: 0;
+    opacity: 0;
+    border-radius: var(--radius-pill);
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border-hairline);
+    transition:
+      transform 0.35s var(--ease-spring),
+      width 0.35s var(--ease-spring),
+      opacity 0.25s ease;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .nav-links a {
+    position: relative;
+    z-index: 1;
+    padding: 0.38rem 0.85rem;
+    font-size: 0.85rem;
+    font-weight: 560;
+    color: var(--text-secondary);
+    border-radius: var(--radius-pill);
+    transition: color 0.2s ease;
+  }
+
+  .nav-links a:hover,
+  .nav-links a.is-current {
+    color: var(--text-primary);
+  }
+
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 0.48rem;
+  }
+
+  .theme-cluster {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    padding: 0.2rem 0.32rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border-hairline);
+  }
+
+  .dot-btn {
+    width: 1.32rem;
+    height: 1.32rem;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.2s var(--ease-spring);
+  }
+  .dot-btn:hover { transform: scale(1.16); }
+  .dot-btn.active { box-shadow: inset 0 0 0 1.5px var(--text-primary); }
+  .dot-btn span { width: 0.64rem; height: 0.64rem; border-radius: 50%; display: block; }
+
+  .cluster-sep { width: 1px; height: 0.9rem; background-color: var(--border-strong); margin-inline: 0.14rem; }
+
+  .mode-btn {
+    width: 1.62rem;
+    height: 1.62rem;
+    border-radius: 50%;
+    border: none;
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .mode-btn svg { width: 0.9rem; height: 0.9rem; }
+  :global([data-theme='light']) .ic-sun { display: none; }
+  :global([data-theme='dark']) .ic-moon { display: none; }
+
+  .nav-cta {
+    display: none;
+    min-height: 2.5rem;
+    padding: 0.42rem 1.08rem;
+    font-size: 0.84rem;
+  }
+
+  .mob-burger {
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 50%;
+    border: 1px solid var(--border-hairline);
+    background: var(--bg-surface);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .mob-sheet {
+    pointer-events: auto;
+    max-width: 440px;
+    margin: 0.6rem auto 0;
+    padding: 1rem 1.15rem;
+    border-radius: var(--radius-md);
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    box-shadow: var(--shadow-float);
+  }
+
+  .mob-sheet a:not(.btn) {
+    padding: 0.68rem 0.4rem;
+    font-size: 0.94rem;
+    font-weight: 650;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  @media (min-width: 940px) {
+    .nav-links { display: flex; }
+    .nav-cta { display: inline-flex; }
+    .mob-burger, .mob-sheet { display: none !important; }
+  }
+</style>

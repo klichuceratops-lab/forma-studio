@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://klichuceratops-lab.github.io/forma-studio/sitemap-index.xml

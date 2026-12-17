@@ -1,0 +1,224 @@
+@import './tokens.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-family: var(--font-sans);
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
+}
+
+body {
+  min-height: 100vh;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  overflow-x: hidden;
+  transition: background-color 0.35s var(--ease-spring), color 0.35s var(--ease-spring);
+}
+
+/* Subtle tactile analog film grain */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 120;
+  opacity: 0.022;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: inherit; text-decoration: none; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+
+.container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--container-pad);
+}
+
+.section {
+  padding-block: clamp(4.75rem, 9vw, 8.25rem);
+  position: relative;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-feature-settings: 'tnum' 1, 'zero' 1;
+}
+
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 1.1rem;
+}
+
+.kicker::before {
+  content: '';
+  width: 1.35rem;
+  height: 1.5px;
+  background-color: var(--accent);
+}
+
+h1 {
+  font-size: clamp(2.55rem, 5.4vw + 0.5rem, 4.85rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.042em;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: clamp(1.9rem, 3.5vw + 0.4rem, 3.2rem);
+  font-weight: 780;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+h3 {
+  font-size: clamp(1.2rem, 1.5vw + 0.5rem, 1.55rem);
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: -0.024em;
+}
+
+.lead {
+  font-size: clamp(1.05rem, 1.1vw + 0.75rem, 1.24rem);
+  line-height: 1.6;
+  color: var(--text-secondary);
+  max-width: 54ch;
+}
+
+/* Tactile Magnetic-Feel Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 3.15rem;
+  padding: 0.8rem 1.55rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.94rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition:
+    transform 0.28s var(--ease-spring),
+    background-color 0.2s ease,
+    box-shadow 0.28s var(--ease-spring),
+    border-color 0.2s ease;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.btn svg {
+  width: 1.05rem;
+  height: 1.05rem;
+  transition: transform 0.28s var(--ease-spring);
+}
+
+.btn:hover svg.icon-shift {
+  transform: translate3d(3px, -1px, 0);
+}
+
+.btn-primary {
+  background-color: var(--accent);
+  color: var(--accent-fg);
+  box-shadow: 0 10px 26px -6px rgba(var(--accent-rgb), 0.42);
+}
+
+.btn-primary:hover {
+  transform: translate3d(0, -2px, 0);
+  box-shadow: 0 16px 34px -6px rgba(var(--accent-rgb), 0.55);
+}
+
+.btn-ghost {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+  box-shadow: var(--specular-edge);
+}
+
+.btn-ghost:hover {
+  background-color: var(--bg-subtle);
+  transform: translate3d(0, -2px, 0);
+}
+
+.btn-dark {
+  background-color: var(--bg-inverted);
+  color: var(--text-inverted);
+}
+
+.btn-dark:hover {
+  transform: translate3d(0, -2px, 0);
+  opacity: 0.92;
+}
+
+/* Glass & Titanium Panels */
+.panel {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--specular-edge), var(--shadow-card);
+  position: relative;
+}
+
+/* Top Scroll Progress Hairline */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  width: 100%;
+  background: var(--accent);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  z-index: 150;
+  pointer-events: none;
+}
+
+/* GPU Scroll Reveal */
+html.js-ready .reveal {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0);
+  transition: opacity 0.6s var(--ease-spring), transform 0.6s var(--ease-spring);
+  transition-delay: var(--delay, 0ms);
+}
+
+html.js-ready .reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.js-ready .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0);
+}

@@ -1,0 +1,626 @@
+---
+import { siteConfig } from '../data/siteConfig';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+
+<section class="section portfolio-section" id="realizacje">
+  <div class="container">
+    <div class="pf-top-row reveal">
+      <div>
+        <p class="kicker">WYBRANE REALIZACJE • INTERAKTYWNY PODGLĄD</p>
+        <h2>Przetestuj moje strony na żywo przed podjęciem decyzji.</h2>
+      </div>
+      <p class="lead pf-sub">
+        Wybierz projekt, przewiń zawartość wewnątrz okna podglądu, przełącz ekran na tablet lub telefon albo otwórz tryb pełnoekranowy.
+      </p>
+    </div>
+
+    <!-- Project Selector Cards + External Live Links -->
+    <div class="project-strip reveal" role="tablist" aria-label="Wybierz realizację do podglądu">
+      {
+        siteConfig.projects.map((proj, idx) => (
+          <div
+            class:list={['proj-card panel', idx === 0 && 'is-active']}
+            data-proj-card={idx}
+            id={`proj-card-${proj.id}`}
+          >
+            <button
+              type="button"
+              class="proj-select-area"
+              role="tab"
+              aria-selected={idx === 0 ? 'true' : 'false'}
+              data-proj-trigger={idx}
+            >
+              <div class="pc-meta">
+                <span class="mono pc-cat">{proj.category}</span>
+                <span class="mono pc-loc">{proj.location}</span>
+              </div>
+              <h3 class="pc-name">{proj.name}</h3>
+              <p class="pc-sum">{proj.summary}</p>
+              <div class="pc-tags">
+                {proj.scope.map((tag) => (
+                  <span class="mono">{tag}</span>
+                ))}
+              </div>
+            </button>
+
+            <div class="pc-footer">
+              <button type="button" class="pc-preview-trigger mono" data-proj-trigger={idx}>
+                {idx === 0 ? '◉ Aktywny podgląd' : '○ Załaduj podgląd'}
+              </button>
+              <a
+                href={proj.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="pc-ext-link mono"
+                title={`Otwórz ${proj.domain}`}
+              >
+                <span>{proj.domain}</span>
+                <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M4.5 11.5L11.5 4.5M11.5 4.5H6M11.5 4.5V10" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </a>
+            </div>
+          </div>
+        ))
+      }
+    </div>
+
+    <!-- Interactive Browser / Tablet / Mobile + Fullscreen Cinema Preview Dock -->
+    <div class="preview-dock panel reveal" id="live-preview-dock">
+      <div class="dock-toolbar">
+        <div class="dt-left">
+          <div class="window-lights" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </div>
+          <a
+            href={siteConfig.projects[0].url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="address-pill mono"
+            id="preview-url-bar"
+          >
+            <span>🔒</span>
+            <span id="preview-domain-text">https://{siteConfig.projects[0].domain}</span>
+            <span>↗</span>
+          </a>
+        </div>
+
+        <div class="dt-right">
+          <div class="viewport-switch" role="group" aria-label="Rozmiar ekranu podglądu">
+            <button type="button" class="vp-btn is-active" data-vp="desktop" id="vp-desktop-btn">Desktop</button>
+            <button type="button" class="vp-btn" data-vp="tablet" id="vp-tablet-btn">Tablet</button>
+            <button type="button" class="vp-btn" data-vp="mobile" id="vp-mobile-btn">Telefon</button>
+          </div>
+
+          <button type="button" class="fullscreen-btn mono" id="preview-expand-btn" title="Powiększ podgląd na pełny ekran">
+            <span id="expand-btn-label">⤢ Pełny ekran</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="dock-stage-bg">
+        <div class="preview-frame is-desktop" id="preview-viewport-frame">
+          {
+            siteConfig.projects.map((proj, idx) => (
+              <div
+                class:list={['mini-site', idx === 0 && 'is-active']}
+                data-mini-site={idx}
+                hidden={idx !== 0}
+                style={`--ms-bg:${proj.themeBg}; --ms-surf:${proj.themeSurface}; --ms-fg:${proj.themeFg}; --ms-acc:${proj.themeAccent};`}
+              >
+                <div class="ms-header">
+                  <strong class="ms-logo">{proj.name.toUpperCase()}</strong>
+                  <div class="ms-nav">
+                    <span>Oferta</span>
+                    <span>Realizacje</span>
+                    <span>Standard</span>
+                    <span>Kontakt</span>
+                  </div>
+                  <span class="ms-pill mono">{proj.location}</span>
+                </div>
+
+                <!-- Section 1 inside live preview: Editorial Hero with real photography -->
+                <div class="ms-hero">
+                  <div class="ms-copy">
+                    <span class="ms-kicker mono">{proj.category.toUpperCase()}</span>
+                    <h4>{proj.previewHeadline}</h4>
+                    <p>{proj.previewSub}</p>
+                    <div class="ms-actions">
+                      <span class="ms-cta">{proj.previewCta} →</span>
+                      <span class="ms-domain mono">kontakt@{proj.domain}</span>
+                    </div>
+                  </div>
+
+                  <div class="ms-photo-wrap">
+                    <img
+                      src={`${base}${proj.image.replace(/^\//, '')}`}
+                      alt={proj.imageAlt}
+                      width="900"
+                      height="560"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </div>
+                </div>
+
+                <!-- Section 2 inside live preview: Stats Strip -->
+                <div class="ms-stats">
+                  {proj.previewStats.map((st) => (
+                    <div class="ms-stat-item">
+                      <span class="mono ms-st-lbl">{st.label}</span>
+                      <strong class="ms-st-val">{st.val}</strong>
+                    </div>
+                  ))}
+                </div>
+
+                <!-- Section 3 inside scrollable preview: Services Grid -->
+                <div class="ms-services-block">
+                  <div class="ms-sec-head">
+                    <span class="mono">ZAKRES USŁUG • PRZEWIŃ PODGLĄD</span>
+                  </div>
+                  <div class="ms-services-grid">
+                    {proj.previewServices.map((srv, sIdx) => (
+                      <div class="ms-srv-card">
+                        <span class="mono ms-srv-num">0{sIdx + 1}</span>
+                        <strong>{srv.title}</strong>
+                        <p>{srv.desc}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <!-- Section 4 inside scrollable preview: Mini Footer Bar -->
+                <div class="ms-bottom-bar mono">
+                  <span>© {proj.name} • {proj.location}</span>
+                  <span>Wdrożenie i opieka: {siteConfig.brandName}</span>
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script is:inline define:vars={{ projectsMeta: siteConfig.projects.map((p) => ({ domain: p.domain, url: p.url })) }}>
+  (function () {
+    var dock = document.getElementById('live-preview-dock');
+    var cards = document.querySelectorAll('[data-proj-card]');
+    var triggers = document.querySelectorAll('[data-proj-trigger]');
+    var sites = document.querySelectorAll('[data-mini-site]');
+    var urlBar = document.getElementById('preview-url-bar');
+    var domainText = document.getElementById('preview-domain-text');
+    var frame = document.getElementById('preview-viewport-frame');
+    var vpBtns = document.querySelectorAll('[data-vp]');
+    var expandBtn = document.getElementById('preview-expand-btn');
+    var expandLbl = document.getElementById('expand-btn-label');
+
+    function selectProject(idx) {
+      cards.forEach(function (c, i) {
+        var active = i === idx;
+        c.classList.toggle('is-active', active);
+        var trig = c.querySelector('.pc-preview-trigger');
+        if (trig) trig.textContent = active ? '◉ Aktywny podgląd' : '○ Załaduj podgląd';
+      });
+      sites.forEach(function (s, i) {
+        if (i === idx) {
+          s.hidden = false;
+          s.scrollTop = 0;
+          requestAnimationFrame(function () { s.classList.add('is-active'); });
+        } else {
+          s.classList.remove('is-active');
+          s.hidden = true;
+        }
+      });
+      if (projectsMeta[idx] && urlBar && domainText) {
+        domainText.textContent = 'https://' + projectsMeta[idx].domain;
+        urlBar.setAttribute('href', projectsMeta[idx].url);
+      }
+    }
+
+    triggers.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        selectProject(Number(btn.getAttribute('data-proj-trigger')));
+      });
+    });
+
+    vpBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var mode = btn.getAttribute('data-vp');
+        vpBtns.forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+        if (frame) {
+          frame.classList.remove('is-desktop', 'is-tablet', 'is-mobile');
+          frame.classList.add('is-' + mode);
+        }
+      });
+    });
+
+    // Cinema Fullscreen Modal Toggle
+    function toggleFullscreen(forceClose) {
+      if (!dock || !expandLbl) return;
+      var next = forceClose === true ? false : !dock.classList.contains('is-fullscreen');
+      dock.classList.toggle('is-fullscreen', next);
+      document.body.style.overflow = next ? 'hidden' : '';
+      expandLbl.textContent = next ? '✕ Zamknij pełny ekran' : '⤢ Pełny ekran';
+    }
+
+    if (expandBtn) {
+      expandBtn.addEventListener('click', function () { toggleFullscreen(); });
+    }
+    window.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && dock && dock.classList.contains('is-fullscreen')) {
+        toggleFullscreen(true);
+      }
+    });
+  })();
+</script>
+
+<style>
+  .portfolio-section {
+    border-top: 1px solid var(--border-hairline);
+    border-bottom: 1px solid var(--border-hairline);
+    background-color: var(--bg-subtle);
+  }
+
+  .pf-top-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-bottom: clamp(2rem, 4.5vw, 3rem);
+  }
+
+  .pf-sub { max-width: 44ch; }
+
+  .project-strip {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.1rem;
+    margin-bottom: 1.65rem;
+  }
+
+  .proj-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border-radius: var(--radius-md);
+    transition: transform 0.28s var(--ease-spring), border-color 0.25s ease;
+    overflow: hidden;
+  }
+
+  .proj-card:hover {
+    transform: translate3d(0, -3px, 0);
+    border-color: var(--border-strong);
+  }
+
+  .proj-card.is-active {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent), var(--shadow-card);
+  }
+
+  .proj-select-area {
+    text-align: left;
+    background: transparent;
+    border: none;
+    padding: 1.3rem 1.35rem 1rem;
+    cursor: pointer;
+    width: 100%;
+  }
+
+  .pc-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    margin-bottom: 0.45rem;
+  }
+
+  .pc-name { font-size: 1.2rem; margin-bottom: 0.38rem; }
+  .pc-sum { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 0.85rem; }
+
+  .pc-tags { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  .pc-tags span { font-size: 0.66rem; padding: 0.18rem 0.5rem; border-radius: 5px; background: var(--bg-subtle); color: var(--text-secondary); }
+
+  .pc-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.72rem 1.35rem;
+    border-top: 1px solid var(--border-hairline);
+    background-color: var(--bg-elevated);
+  }
+
+  .pc-preview-trigger {
+    border: none;
+    background: transparent;
+    font-size: 0.73rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    cursor: pointer;
+  }
+  .proj-card.is-active .pc-preview-trigger { color: var(--accent); }
+
+  .pc-ext-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    padding: 0.22rem 0.55rem;
+    border-radius: 6px;
+    background: var(--bg-subtle);
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+  .pc-ext-link:hover { background: var(--accent); color: var(--accent-fg); }
+
+  /* Preview Dock + Fullscreen Cinema Overlay Mode */
+  .preview-dock {
+    overflow: hidden;
+    box-shadow: var(--shadow-float);
+    transition: border-radius 0.3s ease;
+  }
+
+  .preview-dock.is-fullscreen {
+    position: fixed;
+    inset: 0.85rem;
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--radius-lg);
+  }
+
+  .dock-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem;
+    padding: 0.78rem 1.2rem;
+    background-color: var(--bg-surface);
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .dt-left, .dt-right {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .window-lights { display: flex; gap: 0.36rem; }
+  .window-lights span { width: 0.64rem; height: 0.64rem; border-radius: 50%; background-color: var(--border-strong); }
+
+  .address-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.32rem 0.82rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border-hairline);
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    transition: border-color 0.2s ease;
+  }
+  .address-pill:hover { border-color: var(--accent); color: var(--text-primary); }
+
+  .viewport-switch {
+    display: inline-flex;
+    padding: 0.18rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border-hairline);
+  }
+
+  .vp-btn {
+    padding: 0.32rem 0.75rem;
+    border-radius: var(--radius-pill);
+    border: none;
+    background: transparent;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+
+  .vp-btn.is-active {
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+  }
+
+  .fullscreen-btn {
+    padding: 0.38rem 0.82rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-strong);
+    background-color: var(--bg-surface);
+    font-size: 0.72rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+  }
+  .fullscreen-btn:hover { border-color: var(--accent); background-color: var(--bg-subtle); }
+
+  .dock-stage-bg {
+    padding: clamp(1rem, 2.5vw, 2rem);
+    background: radial-gradient(circle at 50% 0%, rgba(var(--accent-rgb), 0.1), transparent 70%), var(--bg-canvas);
+    display: flex;
+    justify-content: center;
+    flex-grow: 1;
+    min-height: 0;
+  }
+
+  .preview-frame {
+    width: 100%;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--border-strong);
+    box-shadow: var(--shadow-float);
+    transition: max-width 0.5s var(--ease-spring), border-radius 0.5s var(--ease-spring);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .preview-frame.is-desktop { max-width: 100%; }
+  .preview-frame.is-tablet { max-width: 680px; border-radius: 20px; border-width: 3px; }
+  .preview-frame.is-mobile { max-width: 375px; border-radius: 28px; border-width: 5px; }
+
+  /* Scrollable Multi-Section Mini-Site inside Preview */
+  .mini-site {
+    background-color: var(--ms-bg);
+    color: var(--ms-fg);
+    padding: clamp(1.25rem, 2.8vw, 2.15rem);
+    max-height: 520px;
+    overflow-y: auto;
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+    transition: opacity 0.35s var(--ease-spring), transform 0.35s var(--ease-spring);
+  }
+
+  .preview-dock.is-fullscreen .mini-site {
+    max-height: calc(100vh - 8.5rem);
+  }
+
+  .mini-site.is-active {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+
+  .ms-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid rgba(128, 128, 128, 0.2);
+    margin-bottom: 1.65rem;
+  }
+
+  .ms-logo { font-size: 0.88rem; font-weight: 800; letter-spacing: -0.02em; }
+  .ms-nav { display: flex; gap: 1.25rem; font-size: 0.78rem; opacity: 0.75; }
+  .preview-frame.is-mobile .ms-nav { display: none; }
+  .ms-pill { font-size: 0.68rem; padding: 0.2rem 0.58rem; border-radius: 99px; border: 1px solid rgba(128, 128, 128, 0.3); }
+
+  .ms-hero {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 1.75rem;
+    align-items: center;
+    margin-bottom: 1.75rem;
+  }
+
+  .preview-frame.is-mobile .ms-hero,
+  .preview-frame.is-tablet .ms-hero {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  .ms-kicker {
+    display: block;
+    font-size: 0.66rem;
+    letter-spacing: 0.1em;
+    color: var(--ms-acc);
+    font-weight: 700;
+    margin-bottom: 0.55rem;
+  }
+
+  .ms-copy h4 {
+    font-size: clamp(1.35rem, 2.3vw, 2rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    margin-bottom: 0.75rem;
+  }
+
+  .preview-frame.is-mobile .ms-copy h4 { font-size: 1.32rem; }
+  .ms-copy p { font-size: 0.86rem; opacity: 0.8; line-height: 1.56; margin-bottom: 1.15rem; }
+  .ms-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+
+  .ms-cta {
+    display: inline-block;
+    padding: 0.6rem 1.15rem;
+    border-radius: 8px;
+    background-color: var(--ms-acc);
+    color: #ffffff;
+    font-size: 0.8rem;
+    font-weight: 650;
+  }
+  .ms-domain { font-size: 0.74rem; opacity: 0.68; }
+
+  .ms-photo-wrap {
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.35);
+    aspect-ratio: 16 / 10;
+  }
+
+  .ms-photo-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .ms-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.85rem;
+    padding-block: 1.15rem;
+    border-top: 1px solid rgba(128, 128, 128, 0.2);
+    border-bottom: 1px solid rgba(128, 128, 128, 0.2);
+    margin-bottom: 1.65rem;
+  }
+
+  .preview-frame.is-mobile .ms-stats { grid-template-columns: 1fr; gap: 0.55rem; }
+  .ms-st-lbl { display: block; font-size: 0.66rem; opacity: 0.62; }
+  .ms-st-val { font-size: 0.92rem; font-weight: 700; }
+
+  .ms-services-block { margin-bottom: 1.5rem; }
+  .ms-sec-head { font-size: 0.66rem; letter-spacing: 0.09em; opacity: 0.55; margin-bottom: 0.85rem; }
+
+  .ms-services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.85rem;
+  }
+
+  .preview-frame.is-mobile .ms-services-grid,
+  .preview-frame.is-tablet .ms-services-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ms-srv-card {
+    padding: 1rem 1.1rem;
+    border-radius: 12px;
+    background-color: var(--ms-surf);
+    border: 1px solid rgba(128, 128, 128, 0.15);
+  }
+
+  .ms-srv-num { display: block; font-size: 0.66rem; color: var(--ms-acc); font-weight: 700; margin-bottom: 0.3rem; }
+  .ms-srv-card strong { display: block; font-size: 0.88rem; margin-bottom: 0.3rem; }
+  .ms-srv-card p { font-size: 0.78rem; opacity: 0.76; line-height: 1.48; }
+
+  .ms-bottom-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(128, 128, 128, 0.18);
+    font-size: 0.68rem;
+    opacity: 0.58;
+  }
+
+  @media (max-width: 720px) {
+    .ms-hero, .ms-services-grid { grid-template-columns: 1fr; }
+    .viewport-switch { display: none; }
+  }
+
+  @media (min-width: 960px) {
+    .project-strip { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>

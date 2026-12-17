@@ -1,0 +1,505 @@
+---
+import { siteConfig } from '../data/siteConfig';
+---
+
+<section class="section" id="abonament">
+  <div class="container">
+    <div class="deck-header reveal">
+      <p class="kicker">PROSTY MODEL SUBSKRYPCJI • 0 ZŁ NA START</p>
+      <h2>Skonfiguruj zakres i porównaj, ile gotówki zostaje w firmie.</h2>
+      <p class="lead" style="margin-top: 0.9rem;">
+        Zaznacz elementy, których potrzebujesz — kalkulator od razu podpowie właściwy pakiet i pokaże różnicę względem tradycyjnej wyceny agencyjnej na wejściu.
+      </p>
+    </div>
+
+    <!-- Revolut-Style Interactive Scope & Upfront Savings Simulator -->
+    <div class="sim-panel panel reveal" id="pricing-simulator">
+      <div class="sim-left">
+        <span class="mono sim-kicker">ZAZNACZ CZEGO POTRZEBUJESZ</span>
+        <div class="sim-toggles">
+          <label class="sim-toggle is-locked">
+            <input type="checkbox" checked disabled data-sim-mod="www" />
+            <span class="st-box">✓</span>
+            <div class="st-text">
+              <strong>Autorska strona WWW + Hosting & SSL</strong>
+              <span>Domena .pl, serwer, kopie zapasowe i bieżące aktualizacje</span>
+            </div>
+          </label>
+
+          <label class="sim-toggle is-checked">
+            <input type="checkbox" checked data-sim-mod="workspace" id="sim-chk-workspace" />
+            <span class="st-box">✓</span>
+            <div class="st-text">
+              <strong>Firmowa poczta @twojafirma.pl & Chmura</strong>
+              <span>Google Workspace, zabezpieczenia SPF/DKIM i wspólny dysk</span>
+            </div>
+          </label>
+
+          <label class="sim-toggle is-checked">
+            <input type="checkbox" checked data-sim-mod="google" id="sim-chk-google" />
+            <span class="st-box">✓</span>
+            <div class="st-text">
+              <strong>Wizytówka Google Maps & Lokalne SEO</strong>
+              <span>Widoczność na mapie i pozyskiwanie telefonów z okolicy</span>
+            </div>
+          </label>
+
+          <label class="sim-toggle">
+            <input type="checkbox" data-sim-mod="social" id="sim-chk-social" />
+            <span class="st-box">✓</span>
+            <div class="st-text">
+              <strong>Rolki (Reels) & Social Media co miesiąc</strong>
+              <span>Montaż i publikacja materiałów z Twoich surowych nagrań</span>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div class="sim-right">
+        <div class="sim-compare-row">
+          <div class="sim-stat-old">
+            <span class="mono">TYPOWA AGENCJA NA START</span>
+            <strong class="mono" id="sim-agency-cost">~6 800 zł</strong>
+            <small>płatne jednorazowo z góry + osobny hosting i poprawki</small>
+          </div>
+
+          <div class="sim-stat-new">
+            <span class="mono">U MNIE NA WEJŚCIU</span>
+            <strong class="mono accent-num">0 zł</strong>
+            <small>przy współpracy abonamentowej min. 12 mies.</small>
+          </div>
+        </div>
+
+        <div class="sim-result-bar">
+          <div>
+            <span class="mono sr-lbl">DOPASOWANY ABONAMENT: <b id="sim-plan-name">Pełny Wizerunek (PRO)</b></span>
+            <div class="sr-price">
+              <strong class="mono" id="sim-monthly-price">430</strong>
+              <span>zł netto / mies.</span>
+            </div>
+          </div>
+          <a
+            href="#kontakt"
+            class="btn btn-primary"
+            id="sim-apply-btn"
+            data-pick-plan="Pełny Wizerunek (430 zł/mies.)"
+          >
+            <span>Wybierz tę opcję</span>
+            <svg class="icon-shift" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M5 10h10m0 0l-4-4m4 4l-4 4" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3D Specular Revolut Metal Pricing Deck -->
+    <div class="pricing-deck">
+      {
+        siteConfig.pricing.map((plan, idx) => (
+          <article
+            class:list={['metal-card', plan.featured ? 'metal-featured' : 'panel', 'reveal']}
+            id={plan.id}
+            data-plan-card={plan.id}
+            data-tilt-card
+            style={`--delay: ${idx * 80}ms`}
+          >
+            <div class="metal-glare" aria-hidden="true"></div>
+
+            <div class="mc-top">
+              <span class="mono mc-tier">{plan.tier}</span>
+              {plan.featured && <span class="mono mc-badge">REKOMENDOWANY</span>}
+            </div>
+
+            <h3 class="mc-name">{plan.name}</h3>
+            <p class="mc-desc">{plan.desc}</p>
+
+            <div class="mc-price">
+              <span class="mono mc-amount">{plan.price}</span>
+              <div class="mc-unit">
+                <span>zł netto</span>
+                <span>/ miesiąc</span>
+              </div>
+            </div>
+
+            <ul class="mc-perks">
+              {plan.perks.map((perk) => (
+                <li>
+                  <span class="perk-check" aria-hidden="true">✓</span>
+                  <span>{perk}</span>
+                </li>
+              ))}
+            </ul>
+
+            <a
+              href="#kontakt"
+              class:list={['btn', plan.featured ? 'btn-primary' : 'btn-ghost', 'mc-btn']}
+              data-pick-plan={`${plan.name} (${plan.price} zł/mies.)`}
+            >
+              <span>Wybieram {plan.name}</span>
+              <svg class="icon-shift" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M5 10h10m0 0l-4-4m4 4l-4 4" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  (function () {
+    // 1. Interactive Subscription Calculator
+    var chkWs = document.getElementById('sim-chk-workspace');
+    var chkGg = document.getElementById('sim-chk-google');
+    var chkSm = document.getElementById('sim-chk-social');
+    var elAgency = document.getElementById('sim-agency-cost');
+    var elName = document.getElementById('sim-plan-name');
+    var elPrice = document.getElementById('sim-monthly-price');
+    var btnApply = document.getElementById('sim-apply-btn');
+    var planCards = document.querySelectorAll('[data-plan-card]');
+
+    function syncSim() {
+      if (!chkWs || !chkGg || !chkSm) return;
+      [chkWs, chkGg, chkSm].forEach(function (inp) {
+        inp.closest('.sim-toggle').classList.toggle('is-checked', inp.checked);
+      });
+
+      var agency = 4500 + (chkWs.checked ? 900 : 0) + (chkGg.checked ? 1400 : 0) + (chkSm.checked ? 1800 : 0);
+      var tierPrice = 250;
+      var tierLabel = 'Strona + Opieka (START)';
+      var pickVal = 'Strona + Opieka (250 zł/mies.)';
+      var cardId = 'plan-start';
+
+      if (chkSm.checked) {
+        tierPrice = 500;
+        tierLabel = 'Wizerunek + Social (FULL)';
+        pickVal = 'Wizerunek + Social (500 zł/mies.)';
+        cardId = 'plan-full';
+      } else if (chkWs.checked || chkGg.checked) {
+        tierPrice = 430;
+        tierLabel = 'Pełny Wizerunek (PRO)';
+        pickVal = 'Pełny Wizerunek (430 zł/mies.)';
+        cardId = 'plan-pro';
+      }
+
+      if (elAgency) elAgency.textContent = '~' + agency.toLocaleString('pl-PL') + ' zł';
+      if (elName) elName.textContent = tierLabel;
+      if (elPrice) elPrice.textContent = String(tierPrice);
+      if (btnApply) btnApply.setAttribute('data-pick-plan', pickVal);
+
+      planCards.forEach(function (c) {
+        c.classList.toggle('is-sim-match', c.getAttribute('data-plan-card') === cardId);
+      });
+    }
+
+    [chkWs, chkGg, chkSm].forEach(function (inp) {
+      if (inp) inp.addEventListener('change', syncSim);
+    });
+    syncSim();
+
+    // 2. Revolut Metal 3D Specular Tilt
+    if (window.matchMedia('(pointer: fine)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.querySelectorAll('[data-tilt-card]').forEach(function (card) {
+        card.addEventListener('pointermove', function (e) {
+          var r = card.getBoundingClientRect();
+          var px = (e.clientX - r.left) / r.width;
+          var py = (e.clientY - r.top) / r.height;
+          var rx = (0.5 - py) * 7;
+          var ry = (px - 0.5) * 7;
+          card.style.transform =
+            'perspective(900px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg) translate3d(0, -4px, 0)';
+          card.style.setProperty('--gx', (px * 100).toFixed(1) + '%');
+          card.style.setProperty('--gy', (py * 100).toFixed(1) + '%');
+        });
+        card.addEventListener('pointerleave', function () {
+          card.style.transform = '';
+        });
+      });
+    }
+
+    // 3. Sync selected plan with Contact configurator
+    document.querySelectorAll('[data-pick-plan]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var val = btn.getAttribute('data-pick-plan');
+        var input = document.getElementById('selected-plan-input');
+        var pills = document.querySelectorAll('[data-plan-pill]');
+        if (input && val) input.value = val;
+        pills.forEach(function (p) {
+          p.classList.toggle('is-picked', p.getAttribute('data-plan-pill') === val);
+        });
+      });
+    });
+  })();
+</script>
+
+<style>
+  .deck-header {
+    max-width: 44rem;
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+  }
+
+  /* Interactive Scope & Savings Simulator */
+  .sim-panel {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    padding: clamp(1.35rem, 3vw, 2.1rem);
+    margin-bottom: 2rem;
+  }
+
+  .sim-kicker {
+    display: block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    color: var(--text-muted);
+    margin-bottom: 0.9rem;
+  }
+
+  .sim-toggles {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.6rem;
+  }
+
+  .sim-toggle {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.8rem;
+    padding: 0.82rem 1rem;
+    border-radius: 14px;
+    border: 1px solid var(--border-hairline);
+    background-color: var(--bg-canvas);
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+    user-select: none;
+  }
+
+  .sim-toggle input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .sim-toggle.is-checked,
+  .sim-toggle.is-locked {
+    border-color: rgba(var(--accent-rgb), 0.45);
+    background-color: var(--accent-soft);
+  }
+
+  .sim-toggle.is-locked {
+    cursor: default;
+  }
+
+  .st-box {
+    width: 1.3rem;
+    height: 1.3rem;
+    border-radius: 6px;
+    border: 1px solid var(--border-strong);
+    background-color: var(--bg-surface);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.76rem;
+    font-weight: 800;
+    color: transparent;
+    flex-shrink: 0;
+    margin-top: 0.12rem;
+    transition: all 0.2s var(--ease-spring);
+  }
+
+  .sim-toggle.is-checked .st-box,
+  .sim-toggle.is-locked .st-box {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-fg);
+  }
+
+  .st-text strong {
+    display: block;
+    font-size: 0.9rem;
+    margin-bottom: 0.1rem;
+  }
+
+  .st-text span {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+  }
+
+  .sim-right {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.15rem;
+    padding: 1.35rem;
+    border-radius: var(--radius-md);
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border-hairline);
+  }
+
+  .sim-compare-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .sim-stat-old,
+  .sim-stat-new {
+    padding: 1rem;
+    border-radius: 14px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+  }
+
+  .sim-stat-old span,
+  .sim-stat-new span {
+    display: block;
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    margin-bottom: 0.35rem;
+  }
+
+  .sim-stat-old strong {
+    display: block;
+    font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+    text-decoration: line-through;
+    text-decoration-color: rgba(239, 68, 68, 0.7);
+    color: var(--text-secondary);
+    margin-bottom: 0.25rem;
+  }
+
+  .sim-stat-new strong.accent-num {
+    display: block;
+    font-size: clamp(1.45rem, 2.4vw, 1.9rem);
+    color: var(--accent);
+    margin-bottom: 0.25rem;
+  }
+
+  .sim-stat-old small,
+  .sim-stat-new small {
+    display: block;
+    font-size: 0.74rem;
+    line-height: 1.4;
+    color: var(--text-muted);
+  }
+
+  .sim-result-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--border-hairline);
+  }
+
+  .sr-lbl {
+    display: block;
+    font-size: 0.69rem;
+    letter-spacing: 0.07em;
+    color: var(--text-muted);
+    margin-bottom: 0.25rem;
+  }
+
+  .sr-lbl b {
+    color: var(--text-primary);
+  }
+
+  .sr-price {
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
+  }
+
+  .sr-price strong {
+    font-size: 2.15rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+
+  .sr-price span {
+    font-size: 0.84rem;
+    color: var(--text-secondary);
+  }
+
+  /* 3D Pricing Deck */
+  .pricing-deck {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    align-items: stretch;
+  }
+
+  .metal-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: clamp(1.75rem, 3.2vw, 2.35rem);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    transition: transform 0.22s ease-out, box-shadow 0.28s ease, outline-color 0.25s ease;
+    will-change: transform;
+    --gx: 50%;
+    --gy: 0%;
+  }
+
+  .metal-card.is-sim-match {
+    box-shadow: 0 0 0 2px var(--accent), var(--shadow-float);
+  }
+
+  .metal-featured {
+    background-color: var(--bg-inverted);
+    color: var(--text-inverted);
+    border: 1px solid var(--border-strong);
+    box-shadow: var(--shadow-float);
+  }
+
+  .metal-glare {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(380px circle at var(--gx) var(--gy), rgba(255, 255, 255, 0.14), transparent 65%);
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+  .metal-card:hover .metal-glare { opacity: 1; }
+
+  .mc-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+  .mc-tier { font-size: 0.72rem; letter-spacing: 0.1em; opacity: 0.62; }
+  .mc-badge { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.08em; padding: 0.25rem 0.65rem; border-radius: var(--radius-pill); background-color: var(--accent); color: var(--accent-fg); }
+  .mc-name { font-size: 1.55rem; margin-bottom: 0.45rem; }
+  .metal-featured .mc-name { color: var(--text-inverted); }
+  .mc-desc { font-size: 0.89rem; line-height: 1.55; opacity: 0.78; margin-bottom: 1.5rem; }
+
+  .mc-price {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding-block: 1.25rem;
+    border-top: 1px solid rgba(128, 128, 128, 0.2);
+    border-bottom: 1px solid rgba(128, 128, 128, 0.2);
+    margin-bottom: 1.5rem;
+  }
+  .mc-amount { font-size: clamp(2.5rem, 3.5vw, 3.2rem); font-weight: 800; line-height: 1; letter-spacing: -0.045em; }
+  .mc-unit { display: flex; flex-direction: column; font-size: 0.8rem; line-height: 1.3; opacity: 0.72; }
+
+  .mc-perks { list-style: none; display: flex; flex-direction: column; gap: 0.78rem; margin-bottom: 1.85rem; flex-grow: 1; }
+  .mc-perks li { display: flex; align-items: flex-start; gap: 0.65rem; font-size: 0.88rem; line-height: 1.48; }
+  .perk-check { color: var(--accent); font-weight: 800; flex-shrink: 0; }
+  .mc-btn { width: 100%; position: relative; z-index: 2; }
+
+  @media (max-width: 560px) {
+    .sim-compare-row { grid-template-columns: 1fr; }
+    .sim-result-bar .btn { width: 100%; }
+  }
+
+  @media (min-width: 960px) {
+    .sim-panel { grid-template-columns: 1.05fr 0.95fr; }
+    .pricing-deck { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>

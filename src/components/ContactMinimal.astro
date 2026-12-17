@@ -1,0 +1,364 @@
+---
+import { siteConfig } from '../data/siteConfig';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+
+<section class="section contact-wrap" id="kontakt">
+  <div class="container contact-split">
+    <div class="contact-left reveal">
+      <p class="kicker">START WSPÓŁPRACY</p>
+      <h2>Zróbmy stronę, z której będziesz dumny.</h2>
+      <p class="lead" style="margin-top: 0.9rem;">
+        Zaznacz krótko czego potrzebujesz i zostaw numer lub e-mail. Odezwę się z konkretnym pomysłem na Twoją firmę.
+      </p>
+
+      <div class="quick-channels">
+        <a href={`tel:${siteConfig.phoneHref}`} class="channel-pill panel">
+          <span class="mono cp-lbl">TELEFON</span>
+          <strong>{siteConfig.phoneDisplay}</strong>
+        </a>
+        <a href={`mailto:${siteConfig.email}`} class="channel-pill panel">
+          <span class="mono cp-lbl">E-MAIL</span>
+          <strong>{siteConfig.email}</strong>
+        </a>
+      </div>
+
+      <!-- Concise 3-item FAQ right where decisions happen -->
+      <div class="mini-faq">
+        <details open>
+          <summary>Czy domena .pl należy do mojej firmy?</summary>
+          <p>Tak — domena jest rejestrowana na Twoje dane. Ja jedynie pilnuję jej odnowień, DNS-ów i certyfikatów.</p>
+        </details>
+        <details>
+          <summary>Jak wyglądają aktualizacje w ramach abonamentu?</summary>
+          <p>Podsyłasz nowe zdjęcia lub zmiany cennika mailem/telefonem, a w ciągu 24–48h roboczych wszystko jest wdrożone na stronie bez dopłat.</p>
+        </details>
+        <details>
+          <summary>Mam już starą stronę i domenę — pomożesz z przeniesieniem?</summary>
+          <p>Przejmuję cały proces techniczny na siebie, zachowując ciągłość działania obecnego adresu i poczty.</p>
+        </details>
+      </div>
+    </div>
+
+    <!-- Interactive Pill Configurator Form -->
+    <div class="contact-box panel reveal" style="--delay: 90ms">
+      <form id="forma-contact-form" action="https://api.web3forms.com/submit" method="POST" novalidate>
+        <input type="hidden" name="access_key" value={siteConfig.web3FormsAccessKey} />
+        <input type="hidden" name="plan" id="selected-plan-input" value="Pełny Wizerunek (430 zł/mies.)" />
+
+        <div class="cfg-group">
+          <span class="cfg-label mono">01 / WYBIERZ PAKIET</span>
+          <div class="pill-row">
+            {
+              siteConfig.pricing.map((p) => {
+                const val = `${p.name} (${p.price} zł/mies.)`;
+                return (
+                  <button
+                    type="button"
+                    class:list={['pick-pill', p.featured && 'is-picked']}
+                    data-plan-pill={val}
+                  >
+                    <span>{p.name}</span>
+                    <b class="mono">{p.price} zł</b>
+                  </button>
+                );
+              })
+            }
+          </div>
+        </div>
+
+        <div class="cfg-group">
+          <label class="cfg-label mono" for="f-name">02 / IMIĘ LUB FIRMA *</label>
+          <input type="text" id="f-name" name="name" required placeholder="np. Michał — Stolarnia / Remonty" />
+        </div>
+
+        <div class="cfg-group">
+          <label class="cfg-label mono" for="f-contact">03 / TELEFON LUB E-MAIL *</label>
+          <input type="text" id="f-contact" name="contact" required placeholder="np. 600 123 456 lub adres e-mail" />
+        </div>
+
+        <div class="cfg-group">
+          <label class="cfg-label mono" for="f-note">04 / LINK DO OBECNEJ STRONY LUB BRANŻA (OPCJONALNIE)</label>
+          <textarea id="f-note" name="message" rows="2" placeholder="Czym się zajmujesz i na czym najbardziej Ci zależy?"></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary submit-full" id="f-submit">
+          <span>Wyślij — oddzwonię w 24h</span>
+          <svg class="icon-shift" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 10h10m0 0l-4-4m4 4l-4 4" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+
+        <p class="privacy-micro">
+          Wysyłając formularz akceptujesz <a href={`${base}polityka-prywatnosci`}>Politykę prywatności</a>. Zero spamu.
+        </p>
+
+        <div class="form-feedback" id="f-feedback" hidden></div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  (function () {
+    var pills = document.querySelectorAll('[data-plan-pill]');
+    var planInput = document.getElementById('selected-plan-input');
+    var form = document.getElementById('forma-contact-form');
+    var feedback = document.getElementById('f-feedback');
+
+    pills.forEach(function (pill) {
+      pill.addEventListener('click', function () {
+        var val = pill.getAttribute('data-plan-pill');
+        if (planInput && val) planInput.value = val;
+        pills.forEach(function (p) {
+          p.classList.toggle('is-picked', p === pill);
+        });
+      });
+    });
+
+    if (form && feedback) {
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var n = document.getElementById('f-name').value.trim();
+        var c = document.getElementById('f-contact').value.trim();
+        if (!n || !c) {
+          feedback.hidden = false;
+          feedback.className = 'form-feedback is-err';
+          feedback.textContent = 'Wpisz proszę imię oraz telefon lub e-mail, żebym mógł odpowiedzieć.';
+          return;
+        }
+        var fd = new FormData(form);
+        var key = fd.get('access_key');
+        if (!key || key === 'YOUR_WEB3FORMS_ACCESS_KEY') {
+          feedback.hidden = false;
+          feedback.className = 'form-feedback is-ok';
+          feedback.textContent = 'Wiadomość odebrana (podgląd testowy — po wklejeniu klucza Web3Forms w siteConfig.ts zapytania trafią na Twój e-mail).';
+          form.reset();
+          return;
+        }
+        try {
+          var res = await fetch('https://api.web3forms.com/submit', { method: 'POST', body: fd });
+          if (res.ok) {
+            feedback.hidden = false;
+            feedback.className = 'form-feedback is-ok';
+            feedback.textContent = 'Dzięki! Odezwę się najpóźniej w ciągu 24 godzin.';
+            form.reset();
+          }
+        } catch (err) {
+          feedback.hidden = false;
+          feedback.className = 'form-feedback is-err';
+          feedback.textContent = 'Błąd połączenia — zadzwoń proszę bezpośrednio.';
+        }
+      });
+    }
+  })();
+</script>
+
+<style>
+  .contact-wrap {
+    border-top: 1px solid var(--border-hairline);
+    background-color: var(--bg-subtle);
+  }
+
+  .contact-split {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(2.25rem, 5vw, 4rem);
+    align-items: start;
+  }
+
+  .quick-channels {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
+    margin: 1.85rem 0;
+  }
+
+  .channel-pill {
+    padding: 1.05rem 1.25rem;
+    border-radius: var(--radius-md);
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    transition: transform 0.25s var(--ease-spring), border-color 0.2s ease;
+  }
+
+  .channel-pill:hover {
+    transform: translate3d(0, -2px, 0);
+    border-color: var(--accent);
+  }
+
+  .cp-lbl {
+    font-size: 0.68rem;
+    color: var(--accent);
+    letter-spacing: 0.09em;
+    font-weight: 600;
+  }
+
+  .channel-pill strong {
+    font-size: 1.08rem;
+  }
+
+  .mini-faq {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--border-hairline);
+  }
+
+  .mini-faq details {
+    padding-block: 1rem;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .mini-faq summary {
+    font-size: 0.94rem;
+    font-weight: 650;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .mini-faq summary::-webkit-details-marker { display: none; }
+  .mini-faq summary::after { content: '+'; font-family: var(--font-mono); color: var(--accent); font-size: 1.1rem; }
+  .mini-faq details[open] summary::after { content: '−'; }
+
+  .mini-faq p {
+    margin-top: 0.55rem;
+    font-size: 0.87rem;
+    color: var(--text-secondary);
+    line-height: 1.55;
+  }
+
+  /* Interactive Configurator Form */
+  .contact-box {
+    padding: clamp(1.5rem, 3.5vw, 2.35rem);
+    box-shadow: var(--specular-edge), var(--shadow-float);
+  }
+
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+  }
+
+  .cfg-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .cfg-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    color: var(--text-muted);
+  }
+
+  .pill-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+  }
+
+  .pick-pill {
+    padding: 0.65rem 0.5rem;
+    border-radius: 12px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-canvas);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.15rem;
+    transition: all 0.2s var(--ease-spring);
+  }
+
+  .pick-pill span {
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+
+  .pick-pill b {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .pick-pill.is-picked {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+
+  .pick-pill.is-picked b {
+    color: var(--accent);
+  }
+
+  .cfg-group input,
+  .cfg-group textarea {
+    width: 100%;
+    padding: 0.82rem 1rem;
+    border-radius: 12px;
+    border: 1px solid var(--border-strong);
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-size: 0.94rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .cfg-group input:focus,
+  .cfg-group textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  .submit-full {
+    width: 100%;
+    margin-top: 0.25rem;
+  }
+
+  .privacy-micro {
+    text-align: center;
+    font-size: 0.76rem;
+    color: var(--text-muted);
+  }
+
+  .privacy-micro a {
+    text-decoration: underline;
+    color: var(--text-secondary);
+  }
+
+  .form-feedback {
+    padding: 0.85rem 1rem;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    font-weight: 550;
+  }
+
+  .is-ok {
+    background: rgba(16, 185, 129, 0.14);
+    color: #10b981;
+    border: 1px solid rgba(16, 185, 129, 0.35);
+  }
+
+  .is-err {
+    background: rgba(245, 158, 11, 0.14);
+    color: #f59e0b;
+    border: 1px solid rgba(245, 158, 11, 0.35);
+  }
+
+  @media (max-width: 520px) {
+    .pill-row { grid-template-columns: 1fr; }
+    .pick-pill { flex-direction: row; justify-content: space-between; padding-inline: 0.9rem; }
+  }
+
+  @media (min-width: 560px) {
+    .quick-channels { grid-template-columns: 1fr 1fr; }
+  }
+
+  @media (min-width: 960px) {
+    .contact-split { grid-template-columns: 0.95fr 1.05fr; }
+  }
+</style>

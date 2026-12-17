@@ -1,0 +1,80 @@
+---
+import { siteConfig } from '../data/siteConfig';
+const year = new Date().getFullYear();
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+
+<footer class="footer-shell">
+  <div class="container footer-row">
+    <div class="f-left">
+      <a href={`${base}#hero`} class="f-brand">
+        <span class="f-dot" aria-hidden="true"></span>
+        <span>{siteConfig.brandName}</span>
+      </a>
+      <span class="f-copy">© {year} • Nowoczesne strony WWW i opieka cyfrowa w abonamencie ({siteConfig.region})</span>
+    </div>
+
+    <div class="f-links mono">
+      <a href={`${base}#ekosystem`}>Ekosystem</a>
+      <a href={`${base}#realizacje`}>Realizacje</a>
+      <a href={`${base}#abonament`}>Abonament</a>
+      <a href={`${base}polityka-prywatnosci`}>Polityka prywatności</a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer-shell {
+    border-top: 1px solid var(--border-hairline);
+    padding-block: 2.25rem;
+    background-color: var(--bg-canvas);
+  }
+
+  .footer-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+  }
+
+  .f-left {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.85rem 1.25rem;
+  }
+
+  .f-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 800;
+    font-size: 0.96rem;
+    letter-spacing: -0.03em;
+  }
+
+  .f-dot {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background-color: var(--accent);
+  }
+
+  .f-copy {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+
+  .f-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.35rem;
+    font-size: 0.76rem;
+    color: var(--text-secondary);
+  }
+
+  .f-links a:hover {
+    color: var(--text-primary);
+  }
+</style>
