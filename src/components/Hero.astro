@@ -62,7 +62,7 @@ import { siteConfig } from '../data/siteConfig';
     </div>
   </div>
 
-  <div class="ticker-bar" aria-hidden="true">
+  <div class="ticker-bar" id="hero-ticker-bar" aria-hidden="true">
     <div class="ticker-group mono">
       <span>AUTORSKIE STRONY WWW</span><span class="sep">✦</span>
       <span>POCZTA GOOGLE WORKSPACE</span><span class="sep">✦</span>
@@ -286,6 +286,32 @@ import { siteConfig } from '../data/siteConfig';
           card.style.setProperty('--dy', (e.clientY - r.top) + 'px');
         });
       });
+    }
+
+    // 3. Zoom-proof infinite ticker: dynamically ensure enough groups to cover any viewport width
+    var tickerBar = document.getElementById('hero-ticker-bar');
+    if (tickerBar) {
+      var templateGroup = tickerBar.querySelector('.ticker-group');
+      function ensureTickerCoverage() {
+        if (!templateGroup) return;
+        var groupW = templateGroup.getBoundingClientRect().width;
+        if (groupW <= 0) return;
+        var needed = Math.max(2, Math.ceil(tickerBar.offsetWidth / groupW) + 2);
+        var currentCount = tickerBar.querySelectorAll('.ticker-group').length;
+        if (currentCount < needed) {
+          for (var i = currentCount; i < needed; i++) {
+            tickerBar.appendChild(templateGroup.cloneNode(true));
+          }
+          // Resync all groups so they glide in exact lockstep
+          tickerBar.querySelectorAll('.ticker-group').forEach(function (g) {
+            g.style.animation = 'none';
+            void g.offsetWidth;
+            g.style.animation = '';
+          });
+        }
+      }
+      ensureTickerCoverage();
+      window.addEventListener('resize', ensureTickerCoverage);
     }
   })();
 </script>
