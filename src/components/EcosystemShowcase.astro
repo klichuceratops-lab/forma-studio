@@ -64,19 +64,23 @@
               <span class="mono sw-pill">SSL AKTYWNY</span>
             </div>
             <div class="sw-body">
-              <div class="update-stream">
+              <div class="update-stream" id="eco-update-stream">
                 <div class="stream-msg msg-client">
-                  <span class="mono msg-who">TY • 14:10 (Z TELEFONU)</span>
-                  <p>„Wrzuciłem 4 zdjęcia z dzisiejszego montażu w Gliwicach i nowy cennik, podmienisz na stronie?”</p>
+                  <span class="mono msg-who" id="eco-msg-who">TY • 14:10 (Z TELEFONU)</span>
+                  <p id="eco-msg-q">„Wrzuciłem 4 zdjęcia z dzisiejszego montażu w Gliwicach i nowy cennik, podmienisz na stronie?”</p>
                 </div>
                 <div class="stream-msg msg-studio">
                   <span class="mono msg-who">STUDIO • GOTOWE</span>
-                  <p>Zdjęcia zoptymalizowane i dodane do galerii, cennik zaktualizowany. Domena i serwer opłacone na kolejny rok.</p>
+                  <p id="eco-msg-a">Zdjęcia zoptymalizowane i dodane do galerii, cennik zaktualizowany. Domena i serwer opłacone na kolejny rok.</p>
                   <div class="mini-status-row mono">
-                    <span class="ic-inline"><svg viewBox="0 0 20 20" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-8.5" /></svg>Galeria zaktualizowana</span>
-                    <span class="ic-inline"><svg viewBox="0 0 20 20" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-8.5" /></svg>Kopia zapasowa</span>
+                    <span class="ic-inline"><svg viewBox="0 0 20 20" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-8.5" /></svg><b id="eco-st-1" style="font-weight:600">Galeria zaktualizowana</b></span>
+                    <span class="ic-inline"><svg viewBox="0 0 20 20" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-8.5" /></svg><b id="eco-st-2" style="font-weight:600">Kopia zapasowa</b></span>
                   </div>
                 </div>
+                <button type="button" class="demo-next-btn mono" id="eco-next-demo">
+                  <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10" /><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" /></svg>
+                  <span>Zobacz inne zlecenie (1/3)</span>
+                </button>
               </div>
             </div>
           </div>
@@ -248,6 +252,53 @@
       });
     });
 
+    // Interactive 3-example care simulator in Scene 01
+    var demoBtn = document.getElementById('eco-next-demo');
+    var demoStream = document.getElementById('eco-update-stream');
+    var examples = [
+      {
+        who: 'TY • 14:10 (Z TELEFONU)',
+        q: '„Wrzuciłem 4 zdjęcia z dzisiejszego montażu w Gliwicach i nowy cennik, podmienisz na stronie?”',
+        a: 'Zdjęcia zoptymalizowane i dodane do galerii, cennik zaktualizowany. Domena i serwer opłacone na kolejny rok.',
+        s1: 'Galeria zaktualizowana',
+        s2: 'Kopia zapasowa',
+      },
+      {
+        who: 'TY • 08:25 (SMS)',
+        q: '„Od poniedziałku do piątku jesteśmy na urlopie, wrzucisz na górę krótki komunikat i zmienisz godziny w Google?”',
+        a: 'Komunikat o urlopie wisi już na stronie, a godziny w Wizytówce Google zostały ustawione automatycznie.',
+        s1: 'Baner na stronie',
+        s2: 'Mapy Google zaktualizowane',
+      },
+      {
+        who: 'TY • 16:40 (E-MAIL)',
+        q: '„Rozszerzyliśmy ofertę o montaż pomp ciepła w Tarnowskich Górach, dopiszemy nową sekcję na stronie?”',
+        a: 'Nowa pozycja oferty gotowa wraz z nagłówkami pod lokalne wyszukiwania w Google.',
+        s1: 'Nowa usługa opublikowana',
+        s2: 'Zaindeksowane w Google',
+      },
+    ];
+    var exIdx = 0;
+    if (demoBtn && demoStream) {
+      demoBtn.addEventListener('click', function () {
+        userPaused = true;
+        exIdx = (exIdx + 1) % examples.length;
+        var item = examples[exIdx];
+        var who = document.getElementById('eco-msg-who');
+        var q = document.getElementById('eco-msg-q');
+        var a = document.getElementById('eco-msg-a');
+        var s1 = document.getElementById('eco-st-1');
+        var s2 = document.getElementById('eco-st-2');
+        if (who) who.textContent = item.who;
+        if (q) q.textContent = item.q;
+        if (a) a.textContent = item.a;
+        if (s1) s1.textContent = item.s1;
+        if (s2) s2.textContent = item.s2;
+        var span = demoBtn.querySelector('span');
+        if (span) span.textContent = 'Zobacz inne zlecenie (' + (exIdx + 1) + '/3)';
+      });
+    }
+
     startCycle();
   })();
 </script>
@@ -409,6 +460,8 @@
   .msg-studio { background-color: var(--accent-soft); border: 1px solid rgba(var(--accent-rgb), 0.28); }
   .msg-who { display: block; font-size: 0.65rem; font-weight: 600; letter-spacing: 0.08em; color: var(--text-muted); margin-bottom: 0.3rem; }
   .mini-status-row { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.65rem; font-size: 0.72rem; font-weight: 600; color: var(--accent); }
+  .demo-next-btn { align-self: flex-end; display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.36rem 0.78rem; border-radius: var(--radius-pill); border: 1px solid var(--border-strong); background: var(--bg-surface); color: var(--text-secondary); font-size: 0.7rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease; }
+  .demo-next-btn:hover { border-color: var(--accent); color: var(--accent); }
 
   /* Scene 1 */
   .workspace-stack { display: flex; flex-direction: column; gap: 1rem; }

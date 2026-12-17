@@ -154,6 +154,15 @@ const industries = [
     var tabs = document.querySelectorAll('[data-ind-tab]');
     var panels = document.querySelectorAll('[data-ind-panel]');
     tabs.forEach(function (tab) {
+      tab.addEventListener('pointerdown', function (e) {
+        var r = tab.getBoundingClientRect();
+        var rip = document.createElement('span');
+        rip.className = 'click-pulse-wave';
+        rip.style.left = (e.clientX - r.left) + 'px';
+        rip.style.top = (e.clientY - r.top) + 'px';
+        tab.appendChild(rip);
+        setTimeout(function () { rip.remove(); }, 650);
+      });
       tab.addEventListener('click', function () {
         var idx = Number(tab.getAttribute('data-ind-tab'));
         tabs.forEach(function (t, i) {
@@ -199,6 +208,8 @@ const industries = [
   }
 
   .ind-pill {
+    position: relative;
+    overflow: hidden;
     padding: 0.58rem 1.05rem;
     border-radius: var(--radius-pill);
     border: 1px solid var(--border-strong);

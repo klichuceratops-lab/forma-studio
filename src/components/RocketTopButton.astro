@@ -1,0 +1,225 @@
+---
+---
+
+<button
+  type="button"
+  class="rocket-top-btn"
+  id="rocket-top-btn"
+  aria-label="Wróć na górę strony"
+  title="Wróć na górę"
+>
+  <span class="rocket-ring" aria-hidden="true"></span>
+  <span class="rocket-wrap" aria-hidden="true">
+    <!-- Crisp Vector Rocket SVG -->
+    <svg class="rocket-svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 2.5c2.9 2.4 4.5 5.8 4.5 9.6v2.1l2.2 2.2c.3.3.2.8-.2.9l-2.8.8-1.4-1.4H9.7l-1.4 1.4-2.8-.8c-.4-.1-.5-.6-.2-.9l2.2-2.2v-2.1C7.5 8.3 9.1 4.9 12 2.5z" />
+      <circle cx="12" cy="10.2" r="1.6" />
+    </svg>
+    <!-- Exhaust Flame (ignites on launch) -->
+    <svg class="rocket-flame" viewBox="0 0 16 18" width="12" height="14" fill="none">
+      <path d="M8 1C10.5 4.8 13 8.2 12 12.2C11.4 14.7 9.9 16.3 8 17.5C6.1 16.3 4.6 14.7 4 12.2C3 8.2 5.5 4.8 8 1Z" fill="url(#flameGrad)" />
+      <defs>
+        <linearGradient id="flameGrad" x1="8" y1="1" x2="8" y2="17.5" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#ffffff" />
+          <stop offset="45%" stop-color="#f59e0b" />
+          <stop offset="100%" stop-color="#ef4444" stop-opacity="0.2" />
+        </linearGradient>
+      </defs>
+    </svg>
+  </span>
+</button>
+
+<script is:inline>
+  (function () {
+    var btn = document.getElementById('rocket-top-btn');
+    if (!btn) return;
+    var launching = false;
+
+    function syncVisibility() {
+      if (launching) return;
+      btn.classList.toggle('is-visible', window.scrollY > 420);
+    }
+
+    window.addEventListener('scroll', syncVisibility, { passive: true });
+    syncVisibility();
+
+    function smoothRocketScrollToTop(duration) {
+      var startY = window.scrollY;
+      var startTime = performance.now();
+
+      function step(now) {
+        var elapsed = now - startTime;
+        var t = Math.min(1, elapsed / duration);
+        // Smooth rocket acceleration (easeInOutCubic)
+        var ease = t < 0.5
+          ? 4 * t * t * t
+          : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        window.scrollTo(0, Math.round(startY * (1 - ease)));
+        if (t < 1) {
+          requestAnimationFrame(step);
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
+    btn.addEventListener('click', function () {
+      if (launching) return;
+      launching = true;
+
+      // Phase 1: Ignition rumble (subtle micro-shake + flame)
+      btn.classList.add('is-igniting');
+
+      setTimeout(function () {
+        // Phase 2: Liftoff! Rocket shoots up while page accelerates to top
+        btn.classList.remove('is-igniting');
+        btn.classList.add('is-launching');
+        smoothRocketScrollToTop(760);
+
+        setTimeout(function () {
+          btn.classList.remove('is-launching', 'is-visible');
+          launching = false;
+          syncVisibility();
+        }, 820);
+      }, 240);
+    });
+  })();
+</script>
+
+<style>
+  .rocket-top-btn {
+    position: fixed;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    z-index: 98;
+    width: 3.1rem;
+    height: 3.1rem;
+    border-radius: 50%;
+    border: 1px solid var(--border-strong);
+    background-color: var(--bg-elevated);
+    color: var(--text-primary);
+    box-shadow: var(--specular-edge), var(--shadow-float);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate3d(0, 22px, 0) scale(0.9);
+    transition:
+      opacity 0.32s var(--ease-spring),
+      transform 0.35s var(--ease-spring),
+      border-color 0.2s ease,
+      color 0.2s ease;
+    overflow: visible;
+  }
+
+  .rocket-top-btn.is-visible {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  .rocket-top-btn:hover:not(.is-igniting):not(.is-launching) {
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translate3d(0, -3px, 0) scale(1.04);
+  }
+
+  .rocket-ring {
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(var(--accent-rgb), 0.55);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .rocket-wrap {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .rocket-svg {
+    position: relative;
+    z-index: 2;
+    transition: transform 0.25s var(--ease-spring);
+  }
+
+  .rocket-flame {
+    position: absolute;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%) scale(0.2);
+    opacity: 0;
+    z-index: 1;
+    pointer-events: none;
+    filter: drop-shadow(0 4px 8px rgba(245, 158, 11, 0.75));
+  }
+
+  /* Phase 1: Engine Ignition Shake */
+  .rocket-top-btn.is-igniting {
+    border-color: var(--accent);
+    color: var(--accent);
+    animation: rocketRumble 0.24s linear infinite;
+  }
+
+  .rocket-top-btn.is-igniting .rocket-ring {
+    animation: igniteShock 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  .rocket-top-btn.is-igniting .rocket-flame {
+    opacity: 1;
+    animation: flameFlicker 0.08s ease-in-out infinite alternate;
+  }
+
+  /* Phase 2: Liftoff */
+  .rocket-top-btn.is-launching {
+    border-color: var(--accent);
+    color: var(--accent);
+    animation: rocketLiftoff 0.78s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+
+  .rocket-top-btn.is-launching .rocket-flame {
+    opacity: 1;
+    transform: translateX(-50%) scale(1.25);
+    animation: flameFlicker 0.07s ease-in-out infinite alternate;
+  }
+
+  @keyframes rocketRumble {
+    0%   { transform: translate3d(0, 0, 0) rotate(0deg); }
+    20%  { transform: translate3d(-1.8px, 1px, 0) rotate(-3deg); }
+    40%  { transform: translate3d(1.8px, -0.8px, 0) rotate(3deg); }
+    60%  { transform: translate3d(-1.5px, -1px, 0) rotate(-2.5deg); }
+    80%  { transform: translate3d(1.5px, 1.2px, 0) rotate(2.5deg); }
+    100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  }
+
+  @keyframes igniteShock {
+    0%   { opacity: 0.9; transform: scale(0.85); }
+    100% { opacity: 0; transform: scale(2.1); }
+  }
+
+  @keyframes flameFlicker {
+    from { transform: translateX(-50%) scale(0.95, 0.85); }
+    to   { transform: translateX(-50%) scale(1.15, 1.3); }
+  }
+
+  @keyframes rocketLiftoff {
+    0%   { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+    18%  { transform: translate3d(0, 5px, 0) scale(0.96); opacity: 1; }
+    65%  { transform: translate3d(0, -140px, 0) scale(1.06); opacity: 0.9; }
+    100% { transform: translate3d(0, -260px, 0) scale(0.85); opacity: 0; }
+  }
+
+  @media (max-width: 640px) {
+    .rocket-top-btn {
+      right: 1rem;
+      bottom: 4.9rem;
+      width: 2.85rem;
+      height: 2.85rem;
+    }
+  }
+</style>

@@ -264,6 +264,14 @@ import { siteConfig } from '../data/siteConfig';
           btn.style.transform = '';
         });
       });
+
+      document.querySelectorAll('#hero-dock .dock-card').forEach(function (card) {
+        card.addEventListener('pointermove', function (e) {
+          var r = card.getBoundingClientRect();
+          card.style.setProperty('--dx', (e.clientX - r.left) + 'px');
+          card.style.setProperty('--dy', (e.clientY - r.top) + 'px');
+        });
+      });
     }
   })();
 </script>
@@ -348,7 +356,24 @@ import { siteConfig } from '../data/siteConfig';
     background: var(--bg-glass);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
+    overflow: hidden;
     transition: transform 0.32s var(--ease-spring), border-color 0.25s ease;
+    --dx: 50%;
+    --dy: 0%;
+  }
+
+  .dock-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(240px circle at var(--dx) var(--dy), rgba(var(--accent-rgb), 0.14), transparent 70%);
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+
+  .dock-card:hover::before {
+    opacity: 1;
   }
 
   .dock-card:hover {
