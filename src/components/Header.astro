@@ -57,9 +57,10 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
   <!-- Clean Floating Mobile Menu Sheet -->
   <div class="mob-sheet panel" id="mob-nav-sheet" hidden>
     <a href={`${base}#ekosystem`}>01 / Ekosystem usługi</a>
-    <a href={`${base}#proces`}>02 / Start w 7 dni</a>
-    <a href={`${base}#realizacje`}>03 / Podgląd realizacji</a>
-    <a href={`${base}#abonament`}>04 / Abonament i kalkulator</a>
+    <a href={`${base}#branze`}>02 / Plan pod Twoją branżę</a>
+    <a href={`${base}#proces`}>03 / Start w 7 dni</a>
+    <a href={`${base}#realizacje`}>04 / Podgląd realizacji</a>
+    <a href={`${base}#abonament`}>05 / Abonament i kalkulator</a>
     <a href={`${base}#kontakt`} class="btn btn-primary" style="margin-top:0.5rem;width:100%">Skonfiguruj pakiet →</a>
   </div>
 </header>
@@ -97,17 +98,29 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
       });
     });
 
+    function closeSheet() {
+      if (!sheet || !burger || sheet.hidden) return;
+      sheet.hidden = true;
+      burger.setAttribute('aria-expanded', 'false');
+    }
+
     if (burger && sheet) {
-      burger.addEventListener('click', function () {
+      burger.addEventListener('click', function (e) {
+        e.stopPropagation();
         var open = !sheet.hidden;
         sheet.hidden = open;
         burger.setAttribute('aria-expanded', String(!open));
       });
       sheet.querySelectorAll('a').forEach(function (a) {
-        a.addEventListener('click', function () {
-          sheet.hidden = true;
-          burger.setAttribute('aria-expanded', 'false');
-        });
+        a.addEventListener('click', closeSheet);
+      });
+      document.addEventListener('click', function (e) {
+        if (!sheet.hidden && !sheet.contains(e.target) && !burger.contains(e.target)) {
+          closeSheet();
+        }
+      });
+      window.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeSheet();
       });
     }
 

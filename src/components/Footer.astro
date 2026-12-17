@@ -79,23 +79,4 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
   .f-links a:hover {
     color: var(--text-primary);
   }
-
-  .f-top-btn {
-    width: 2.1rem;
-    height: 2.1rem;
-    border-radius: 50%;
-    border: 1px solid var(--border-strong);
-    background-color: var(--bg-surface);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    transition: transform 0.25s var(--ease-spring), border-color 0.2s ease, background-color 0.2s ease;
-  }
-
-  .f-top-btn:hover {
-    transform: translate3d(0, -2px, 0);
-    border-color: var(--accent);
-    background-color: var(--accent-soft);
-    color: var(--accent);
-  }
 </style>

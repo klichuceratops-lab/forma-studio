@@ -64,6 +64,10 @@
 
     btn.addEventListener('click', function () {
       if (launching) return;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        window.scrollTo(0, 0);
+        return;
+      }
       launching = true;
 
       // Phase 1: Ignition rumble (subtle micro-shake + flame)
