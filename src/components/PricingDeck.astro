@@ -19,7 +19,7 @@ import { siteConfig } from '../data/siteConfig';
         <div class="sim-toggles">
           <label class="sim-toggle is-locked">
             <input type="checkbox" checked disabled data-sim-mod="www" />
-            <span class="st-box">✓</span>
+            <span class="st-box" aria-hidden="true"><svg viewBox="0 0 20 20" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-8.5" /></svg></span>
             <div class="st-text">
               <strong>Autorska strona WWW + Hosting & SSL</strong>
               <span>Domena .pl, serwer, kopie zapasowe i bieżące aktualizacje</span>
@@ -28,7 +28,7 @@ import { siteConfig } from '../data/siteConfig';
 
           <label class="sim-toggle is-checked">
             <input type="checkbox" checked data-sim-mod="workspace" id="sim-chk-workspace" />
-            <span class="st-box">✓</span>
+            <span class="st-box" aria-hidden="true"><svg viewBox="0 0 20 20" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-8.5" /></svg></span>
             <div class="st-text">
               <strong>Firmowa poczta @twojafirma.pl & Chmura</strong>
               <span>Google Workspace, zabezpieczenia SPF/DKIM i wspólny dysk</span>
@@ -37,7 +37,7 @@ import { siteConfig } from '../data/siteConfig';
 
           <label class="sim-toggle is-checked">
             <input type="checkbox" checked data-sim-mod="google" id="sim-chk-google" />
-            <span class="st-box">✓</span>
+            <span class="st-box" aria-hidden="true"><svg viewBox="0 0 20 20" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-8.5" /></svg></span>
             <div class="st-text">
               <strong>Wizytówka Google Maps & Lokalne SEO</strong>
               <span>Widoczność na mapie i pozyskiwanie telefonów z okolicy</span>
@@ -46,7 +46,7 @@ import { siteConfig } from '../data/siteConfig';
 
           <label class="sim-toggle">
             <input type="checkbox" data-sim-mod="social" id="sim-chk-social" />
-            <span class="st-box">✓</span>
+            <span class="st-box" aria-hidden="true"><svg viewBox="0 0 20 20" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-8.5" /></svg></span>
             <div class="st-text">
               <strong>Rolki (Reels) & Social Media co miesiąc</strong>
               <span>Montaż i publikacja materiałów z Twoich surowych nagrań</span>
@@ -125,7 +125,9 @@ import { siteConfig } from '../data/siteConfig';
             <ul class="mc-perks">
               {plan.perks.map((perk) => (
                 <li>
-                  <span class="perk-check" aria-hidden="true">✓</span>
+                  <span class="perk-check" aria-hidden="true">
+                    <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-8.5" /></svg>
+                  </span>
                   <span>{perk}</span>
                 </li>
               ))}
